@@ -15,7 +15,7 @@ import DeleteUserModal from "../Components/DeleteUserModal";
 
 import { getAllEventHistory, deleteEventHistory } from "../redux/contactEventHistory/contactEventHistoryThunk";
 import { clearContactEventHistoryState } from "../redux/contactEventHistory/contactEventHistorySlice";
-import useEventOptions from "../hooks/useEventOptions";
+import useEventOptions from "../hooks/UseeventOptions";
 
 import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";

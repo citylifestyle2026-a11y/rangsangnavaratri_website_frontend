@@ -127,16 +127,11 @@ api.interceptors.response.use(
       localStorage.removeItem("user");
 
       // Only bounce to the login page when the admin is on a private
-      // page. On the public site / login / registration-link pages just
-      // clear the dead token (no reload, no jump to the marketing Home).
+      // page. On /login and the /r/:token registration link just clear
+      // the dead token (no reload).
       const path = window.location.pathname;
       const isPublicPath =
-        path === "/" ||
-        path === "/login" ||
-        path === "/city-sparkle" ||
-        path === "/parv" ||
-        path === "/contact" ||
-        path.startsWith("/r/");
+        path === "/" || path === "/login" || path.startsWith("/r/");
 
       if (!isPublicPath) {
         window.location.href = "/login";

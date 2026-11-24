@@ -1,5 +1,5 @@
 import "../assets/CSS/Login.css";
-import logo from "../assets/images/logo/city-lifestyle-logo.jpg";
+import logo from "../assets/images/logo/shubh-avsar-logo.png";
 import { useState, useEffect } from "react";
 import {
   Alert,
@@ -13,10 +13,6 @@ import {
 
 import { EmailOutlined, LockOutlined } from "@mui/icons-material";
 
-import { BsCalendarEventFill, BsFillTicketFill } from "react-icons/bs";
-import { LuScanQrCode } from "react-icons/lu";
-import { FaUsers } from "react-icons/fa";
-
 import {
   login,
   forgotPassword,
@@ -28,12 +24,42 @@ import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 
-const FEATURES = [
-  { icon: <BsCalendarEventFill />, label: "Events" },
-  { icon: <BsFillTicketFill />, label: "Bookings" },
-  { icon: <LuScanQrCode />, label: "QR Entry" },
-  { icon: <FaUsers />, label: "Attendees" },
-];
+// Decorative mandala (rangoli) drawn with plain SVG — no image files needed.
+// One ring of petals is repeated by rotating the same shape, so the whole
+// drawing stays tiny. It only turns slowly and stops if the person has
+// "reduce motion" switched on (handled in Login.css).
+const PETAL_COUNT = 16;
+
+const Mandala = () => (
+  <svg
+    className="emsLogin__mandala"
+    viewBox="-100 -100 200 200"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g className="emsLogin__mandalaSpin">
+      {Array.from({ length: PETAL_COUNT }).map((_, i) => (
+        <g key={`outer-${i}`} transform={`rotate(${(360 / PETAL_COUNT) * i})`}>
+          <path
+            d="M0 -92 C 10 -78, 10 -62, 0 -50 C -10 -62, -10 -78, 0 -92 Z"
+            className={i % 2 === 0 ? "emsLogin__petalA" : "emsLogin__petalB"}
+          />
+          <circle cx="0" cy="-97" r="2.2" className="emsLogin__dot" />
+        </g>
+      ))}
+      {Array.from({ length: PETAL_COUNT / 2 }).map((_, i) => (
+        <g key={`mid-${i}`} transform={`rotate(${(360 / (PETAL_COUNT / 2)) * i + 11.25})`}>
+          <path
+            d="M0 -46 C 8 -36, 8 -26, 0 -18 C -8 -26, -8 -36, 0 -46 Z"
+            className="emsLogin__petalC"
+          />
+        </g>
+      ))}
+    </g>
+    <circle r="15" className="emsLogin__mandalaCore" />
+    <circle r="6" className="emsLogin__mandalaEye" />
+  </svg>
+);
 
 const Login = () => {
   // WAKE-UP PING. On the hosting plan the Node.js app goes to sleep after a
@@ -322,61 +348,39 @@ const Login = () => {
 
   return (
     <Box className="emsLogin__page">
+      {/* Faint mandala behind everything, like the festival artwork */}
+      <Mandala />
+
       <Grid container className="emsLogin__container">
 
-        {/* Left Side */}
-        <Grid size={{ xs: 0, md: 6 }} className="emsLogin__left">
-          <div className="emsLogin__illustrationWrapper">
-
-            <img
-              src={logo}
-              alt="City Lifestyle"
-              className="emsLogin__logo"
-            />
-
-            <Typography
-              variant="h6"
-              className="emsLogin__brandSubTitle"
-            >
-              Admin Dashboard
-            </Typography>
-
-            <Typography className="emsLogin__brandDescription">
-              Create events, manage bookings, scan QR passes at entry, and
-              track everything from one dashboard.
-            </Typography>
-
-            <div className="emsLogin__featureGrid">
-              {FEATURES.map((feature) => (
-                <div
-                  className="emsLogin__featureCard"
-                  key={feature.label}
-                >
-                  <span className="emsLogin__featureIcon">
-                    {feature.icon}
-                  </span>
-
-                  <Typography variant="body2">
-                    {feature.label}
-                  </Typography>
-                </div>
-              ))}
-            </div>
-
-          </div>
+        {/* Left Side: the event logo */}
+        <Grid size={{ xs: 12, md: 6 }} className="emsLogin__left">
+          <img
+            src={logo}
+            alt="Shubh Avsar Navratri"
+            className="emsLogin__logo"
+          />
         </Grid>
 
         {/* Right Side */}
         <Grid size={{ xs: 12, md: 6 }} className="emsLogin__right">
           <Paper elevation={0} className="emsLogin__card">
 
-            <div className="emsLogin__mobileBrand">
-              <img
-                src={logo}
-                alt="City Lifestyle"
-                className="emsLogin__mobileLogo"
-              />
-            </div>
+            {authView === "login" && (
+              <div className="emsLogin__welcome">
+                <Typography className="emsLogin__hello">Hello,</Typography>
+                <Typography
+                  variant="h4"
+                  component="h1"
+                  className="emsLogin__welcomeTitle"
+                >
+                  Welcome Back
+                </Typography>
+                <Typography className="emsLogin__welcomeSub">
+                  Hey, Welcome back to your special place
+                </Typography>
+              </div>
+            )}
 
             {authView === "login" && (
               <form
@@ -524,7 +528,7 @@ const Login = () => {
                       color="inherit"
                     />
                   ) : (
-                    "Sign In"
+                    "Login"
                   )}
                 </Button>
 
@@ -839,6 +843,7 @@ const Login = () => {
                 </div>
               </form>
             )}
+
           </Paper>
         </Grid>
 

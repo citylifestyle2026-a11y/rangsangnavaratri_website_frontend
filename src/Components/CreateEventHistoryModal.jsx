@@ -10,7 +10,7 @@ import {
 } from "../redux/contactEventHistory/contactEventHistoryThunk";
 import { clearContactEventHistoryState } from "../redux/contactEventHistory/contactEventHistorySlice";
 import { getAllContacts } from "../redux/contact/contactThunk";
-import useEventOptions from "../hooks/useEventOptions";
+import useEventOptions from "../hooks/UseeventOptions";
 
 import "../assets/CSS/CreateEventHistoryModal.css";
 import { showError, showSuccess } from "../utilits/toast";

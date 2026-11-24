@@ -135,7 +135,7 @@ export function startIdleWatcher({
   };
 }
 
-const PUBLIC_PATHS = ["/", "/login", "/city-sparkle", "/parv", "/contact"];
+const PUBLIC_PATHS = ["/", "/login"];
 
 export default function useIdleLogout() {
   const dispatch = useDispatch();
@@ -151,8 +151,8 @@ export default function useIdleLogout() {
         const isPublic =
           PUBLIC_PATHS.includes(path) || path.startsWith("/r/");
 
-        // On the public site / registration link just drop the session;
-        // on a private page tell the person why and go to Login.
+        // On the login page just drop the session;
+        // on /r/:token too. On a private page tell the person why and go to Login.
         if (!isPublic) {
           showInfo(
             `You were logged out because of ${Math.round(

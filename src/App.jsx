@@ -1,6 +1,6 @@
 import "./App.css";
 import "./assets/CSS/PageShell.css";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 
@@ -32,48 +32,12 @@ import EventHistory from "./Pages/EventHistory";
 import CompanyCategory from "./Pages/CompanyCategory";
 import TopProgressLoader from "./Components/TopProgressLoader";
 
-// Public marketing site pages
-import Home from "./Pages/Site/Home";
-import CitySparkle from "./Pages/Site/Sparkle";
-import Parv from "./Pages/Site/Parv";
-import Contact from "./Pages/Site/Contact";
-
-const privateRoutes = [
-  "/dashboard",
-  "/user",
-  "/role",
-  "/event",
-  "/create-event",
-  "/view-event",
-  "/ticket-type",
-  "/booking",
-  "/view-booking",
-  "/register-users",
-  "/profile",
-  "/entry-report",
-  "/admin",
-  "/contact-list",
-  "/event-history",
-  "/company-categories",
-  // Staff login page — City Lifestyle branding too.
-  "/login",
-  // Public ticket-registration link opened from WhatsApp (/r/:token).
-  // It is a public page, but it belongs to City Lifestyle (the event
-  // tickets), not City Toppers — so it gets the City Lifestyle favicon
-  // and title. The trailing slash keeps it from matching other routes.
-  "/r/",
-];
-
+// Every page of the app now belongs to the same (private) product, so the
+// favicon / tab title are set once instead of per route.
 function SiteMetaHandler() {
-  const location = useLocation();
-
   useEffect(() => {
-    const isPrivate = privateRoutes.some((route) =>
-      location.pathname.startsWith(route)
-    );
-
-    updateSiteMeta(isPrivate);
-  }, [location.pathname]);
+    updateSiteMeta(true);
+  }, []);
 
   return null;
 }
@@ -89,14 +53,9 @@ function App() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Public marketing pages don't need the admin profile — skipping it
-    // there means a slow / cold server can never keep a loader running on
-    // the Home page. Every private page still loads the profile as before.
-    const path = window.location.pathname;
-    const isPublicSitePage =
-      path === "/" || path === "/city-sparkle" || path === "/parv" || path === "/contact";
-
-    if (localStorage.getItem("token") && !isPublicSitePage) {
+    // Only /login and /r/:token are public. Every other page needs the
+    // logged-in person's profile, so load it whenever a token exists.
+    if (localStorage.getItem("token")) {
       dispatch(getProfile());
     }
   }, [dispatch]);
@@ -121,15 +80,12 @@ function App() {
         <TopProgressLoader />
 
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/city-sparkle" element={<CitySparkle />} />
-          <Route path="/parv" element={<Parv />} />
-          <Route path="/contact" element={<Contact />} />
-
-          <Route path="/home" element={<Navigate to="/" replace />} />
-
+          {/* Public pages: /login and /r/:token. "/" and the old /home go to login. */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/home" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
 
+          {/* Public ticket-registration link opened from WhatsApp. */}
           <Route path="/r/:token" element={<PublicRegisterUser />} />
 
           <Route element={<ProtectedRoute />}>
@@ -156,6 +112,10 @@ function App() {
           <Route element={<ProtectedRoute permission="Entry Report" />}>
             <Route path="/entry-report" element={<EntryReport />} />
           </Route>
+
+          {/* Any removed / unknown address (old marketing pages, typos)
+              lands on the login page. */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
     </>

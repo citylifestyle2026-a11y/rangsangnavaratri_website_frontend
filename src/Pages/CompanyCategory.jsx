@@ -11,7 +11,7 @@ import {
 } from "react-icons/fa";
 
 import CommonListLayout from "../Components/CommonListLayout";
-import { formatDate } from "../utilits/dateFormat";
+import { formatDate } from "../utilits/DateFormat";
 import CommonPageHeader from "../Components/CommonPageHeader";
 import CommonSearch from "../Components/CommonSearch";
 import CommonSelect from "../Components/CommonSelect";
