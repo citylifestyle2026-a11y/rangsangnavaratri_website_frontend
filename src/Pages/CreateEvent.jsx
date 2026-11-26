@@ -193,7 +193,6 @@ const FieldError = ({ message, id }) =>
 
 const REQUIRED_FIELDS = [
   { key: "title", label: "Title" },
-  { key: "edition", label: "Edition" },
   { key: "startDateTime", label: "Start Date & Time" },
   { key: "endDateTime", label: "End Date & Time" },
   { key: "venueName", label: "Venue Name" },
@@ -604,7 +603,13 @@ export default function CreateEvent() {
 
     const payload = new FormData();
     payload.append("title", formData.title);
-    payload.append("edition", formData.edition.trim());
+    // The form no longer asks for an Edition, but the backend and the
+    // Event History page still need one. Editing keeps the stored value;
+    // a new event gets its start year (e.g. "2026") automatically.
+    payload.append(
+      "edition",
+      (formData.edition || "").trim() || formData.startDateTime.slice(0, 4)
+    );
     // Attach the explicit IST offset so the stored Date is unambiguous
     // regardless of the server's own timezone (see toISTISOString above).
     payload.append("startDateTime", toISTISOString(formData.startDateTime));
@@ -690,22 +695,6 @@ export default function CreateEvent() {
                 <FieldError id="createEvent-title-error" message={formErrors.title} />
               </div>
 
-              <div className="createEvent__fieldGroup">
-                <label className="createEvent__label" htmlFor="createEvent-edition">
-                  Edition <span className="createEvent__required">*</span>
-                </label>
-                <input
-                  id="createEvent-edition"
-                  type="text"
-                  className="createEvent__input"
-                  placeholder="Enter The Edition (e.g. Parv 6)"
-                  value={formData.edition}
-                  onChange={handleFieldChange("edition")}
-                  aria-describedby={formErrors.edition ? "createEvent-edition-error" : undefined}
-                />
-                <FieldError id="createEvent-edition-error" message={formErrors.edition} />
-              </div>
-                     
               <div className="createEvent__fieldRow">
                 <div className="createEvent__fieldGroup">
                   <label className="createEvent__label" htmlFor="createEvent-startDateTime">
@@ -911,8 +900,8 @@ export default function CreateEvent() {
               </div>
 
               <div className="createEvent__fieldGroup">
-                <label className="createEvent__label" htmlFor="createEvent-videoLink">
-                  Video Link
+                <label className="createEvent__srOnly" htmlFor="createEvent-videoLink">
+                  Upload Video Link
                 </label>
                 <div className="createEvent__inlineField">
                   <input

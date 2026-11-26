@@ -18,7 +18,7 @@ import {
 import { FaFlag } from 'react-icons/fa6';
 
 import '../assets/CSS/Sidebar.css';
-import cityLifestyleLogo from '../assets/branding/city-lifestyle-logo.jpg';
+import eventLogo from '../assets/images/logo/shubh-avsar-logo.png';
 
 const menuItems = [
   {
@@ -176,14 +176,10 @@ export default function Sidebar() {
         <div className='sidebarHeader'>
           <div className='logoWrap'>
             <img
-              src={cityLifestyleLogo}
-              alt='City Lifestyle'
-              className='logoIcon'
+              src={eventLogo}
+              alt='Shubh Avsar Navratri'
+              className='sidebarLogo'
             />
-            <div className='logoText'>
-              <span className='logoShubh'>City</span>
-              <span className='logoHindi'>LifeStyle</span>
-            </div>
           </div>
 
           <button

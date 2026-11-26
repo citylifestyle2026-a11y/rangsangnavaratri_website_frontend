@@ -346,7 +346,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(74, 144, 194, 0.14);
+  background: rgba(240, 59, 92, 0.14);
   color: var(--admin-accent);
   font-size: 12px;
   font-weight: 700;
@@ -356,7 +356,7 @@
 
 .erPage__profileAvatar--img {
   padding: 0;
-  background: rgba(74, 144, 194, 0.14);
+  background: rgba(240, 59, 92, 0.14);
 }
 
 .erPage__profileAvatarImg {

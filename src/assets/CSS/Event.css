@@ -107,10 +107,10 @@ a{
 .eventList__pageSizeSelect {
   padding: 10px 14px;
   border: none;
-  background-color: #f2f3f6;
-  border-radius: 8px;
+  background-color: var(--admin-input-bg);
+  border-radius: 6px;
   font-size: 13.5px;
-  color: #1b2a4e;
+  color: var(--admin-text);
   outline: none;
   cursor: pointer;
   min-width: 90px;
@@ -120,8 +120,8 @@ a{
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: #f2f3f6;
-  border-radius: 8px;
+  background-color: var(--admin-input-bg);
+  border-radius: 6px;
   padding: 10px 16px;
   width: 260px;
 }

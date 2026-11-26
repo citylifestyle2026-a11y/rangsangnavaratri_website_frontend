@@ -1,3 +1,7 @@
+/* Outfit = the rounded geometric font used across the Shubh Avsar screens.
+   @import has to be the very first rule in the file. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
+
 /* Regular */
 :root {
   /* Shared brand accent gradient — this is the exact gradient already
@@ -12,11 +16,26 @@
      and link across the dashboard pages should reference these
      instead of each file having its own one-off blue/teal/purple, so
      changing the brand color means editing only these five lines. */
-  --admin-accent: #4A90C2;
-  --admin-accent-strong: #2F6F9E;
-  --admin-accent-dark: #0B2A44;
-  --admin-accent-gradient: linear-gradient(135deg, #2F6F9E, #0B2A44);
-  --admin-focus-ring: rgba(74, 144, 194, 0.35);
+  --admin-accent: #F03B5C;          /* Create button, back link, active items */
+  --admin-accent-strong: #DB1033;   /* hover, "+" button, upload icon */
+  --admin-accent-dark: #8E0B22;     /* deepest red, gradients / pressed */
+  --admin-accent-soft: #FFE6EB;     /* upload box, soft highlights */
+  --admin-accent-gradient: linear-gradient(135deg, #F03B5C, #B80D2F);
+  --admin-focus-ring: rgba(240, 59, 92, 0.30);
+
+  /* Neutrals */
+  --admin-sidebar-bg: #131313;
+  --admin-page-bg: #FCFCFC;
+  --admin-card-bg: #FFFFFF;
+  --admin-input-bg: #F9F9F9;
+  --admin-border: #EDEEF2;
+  --admin-text: #071437;            /* headings, labels */
+  --admin-text-muted: #677083;      /* sub text, placeholders */
+  --admin-link: #1B84FF;            /* breadcrumb links */
+  --admin-btn-muted-bg: #F1F1F2;    /* Close / Cancel button */
+  --admin-btn-muted-text: #4B5675;
+
+  --admin-font: 'Outfit', 'Poppins', system-ui, sans-serif;
 }
 
 @font-face {
@@ -57,7 +76,7 @@
   box-sizing: border-box;
 }
 body {
-  font-family: 'Poppins', sans-serif !important;
+  font-family: var(--admin-font) !important;
   box-sizing: border-box !important;
     margin: 0;
   padding:0;

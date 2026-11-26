@@ -88,6 +88,8 @@ const TicketType = () => {
   // event's data still being in the store while this one is loading.
   const isCurrentEventLoaded =
     eventDetails && (eventDetails._id === eventId || eventDetails.id === eventId);
+  // Heading text: the name passed from the Event list, or the loaded event's title
+  const eventTitle = eventName || (isCurrentEventLoaded ? eventDetails.title : "") || "";
   const eventStartDate = isCurrentEventLoaded ? eventDetails.startDateTime : null;
   const eventEndDate = isCurrentEventLoaded ? eventDetails.endDateTime : null;
 
@@ -200,14 +202,12 @@ const TicketType = () => {
           <div className="ticketType__topRow">
             <div className="ticketType__titleBlock">
               <h1 className="ticketType__title">
-                {eventName}
+                Ticket Type{eventTitle ? ` (${eventTitle})` : ""}
               </h1>
               <div className="ticketType__breadcrumb">
                 <Link to="/dashboard">Dashboard</Link>
                 <span className="ticketType__breadcrumbSep">-</span>
-                <Link to="/ticket-types" className="ticketType__breadcrumbActive">
-                  Ticket Type
-                </Link>
+                <span className="ticketType__breadcrumbActive">Ticket Type</span>
               </div>
             </div>
 
@@ -248,6 +248,7 @@ const TicketType = () => {
                 <span className="eventList__searchIcon"><FaSearch /></span>
                 <input
                   type="search"
+                  placeholder="Search..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="eventList__searchInput"
@@ -311,7 +312,7 @@ const TicketType = () => {
                       <td className="ticketType__td ticketType__tdDate">
                         {Array.isArray(ticket.allowDates) && ticket.allowDates.length > 0
                           ? ticket.allowDates
-                            .map((date) => new Date(date).toLocaleDateString("en-GB").replace(/\//g, " - "))
+                            .map((date) => new Date(date).toLocaleDateString("en-GB").replace(/\//g, "-"))
                             .join(", ")
                           : "-"}
                       </td>
@@ -437,7 +438,7 @@ const TicketType = () => {
         isOpen={isModalOpen}
         onClose={closeModal}
         eventId={eventId}
-        eventName={eventName}
+        eventName={eventTitle}
         eventStartDate={eventStartDate}
         eventEndDate={eventEndDate}
         eventDatesLoading={eventDetailsLoading}

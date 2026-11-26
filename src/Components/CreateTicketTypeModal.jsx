@@ -446,7 +446,7 @@ const CreateTicketTypeModal = ({
           {/* date */}
           <div className="ticketTypeCreate-field">
             <label className="ticketTypeCreate-label">
-              Allow Dates <span className="ticketTypeCreate-required">*</span>
+              Allow Date <span className="ticketTypeCreate-required">*</span>
             </label>
 
             <MultipleDatePicker
