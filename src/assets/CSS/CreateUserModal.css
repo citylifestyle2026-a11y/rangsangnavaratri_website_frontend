@@ -311,3 +311,22 @@
     flex: 1;
   }
 }
+/* ---- reference look: neutral overlay, grey borderless inputs ---- */
+.Useroverlay {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.fieldInput,
+.fieldSelect {
+  background-color: var(--admin-input-bg);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--admin-text);
+}
+
+.fieldInput:focus,
+.fieldSelect:focus {
+  background-color: #ffffff;
+  border-color: var(--admin-accent);
+  outline: none;
+}

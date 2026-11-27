@@ -44,7 +44,7 @@
 }
 
 .userPage__breadcrumbActive {
-  color: var(--admin-accent);
+  color: var(--admin-link);
 }
 
 .userPage__createButton {
@@ -325,10 +325,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #ffffff;
-  color: #3a3d4d;
-  border: 1px solid #e2e5eb;
-  border-radius: 8px;
+  background-color: var(--admin-btn-muted-bg);
+  color: var(--admin-btn-muted-text);
+  border: 1px solid transparent;
+  border-radius: 6px;
   height: 38px;
   padding: 0 14px;
   font-size: 13px;

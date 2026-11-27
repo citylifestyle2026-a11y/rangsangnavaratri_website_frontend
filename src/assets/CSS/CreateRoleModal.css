@@ -242,3 +242,70 @@
     flex: 1;
   }
 }
+
+/* ---- added: validation text, hints, small variant, disabled state ---- */
+.roleModalError {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--admin-accent-strong);
+}
+
+.roleModalHint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--admin-text-muted);
+}
+
+.roleModalContainer--small {
+  max-width: 650px;
+}
+
+.roleModalCreateButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ---- reference look: neutral overlay, grey inputs, grey/blue checkboxes ---- */
+.roleModalOverlay {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.roleModalInput {
+  border: none;
+  background-color: var(--admin-input-bg);
+  border-radius: 6px;
+  color: var(--admin-text);
+}
+
+.roleModalInput:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--admin-focus-ring);
+}
+
+.roleModalCheckbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--admin-btn-muted-bg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.roleModalCheckbox:checked {
+  background-color: var(--admin-link);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 14px;
+}
+
+.roleModalCheckbox:focus-visible {
+  outline: 2px solid var(--admin-link);
+  outline-offset: 2px;
+}

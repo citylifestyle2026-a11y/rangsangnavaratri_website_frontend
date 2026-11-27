@@ -116,3 +116,8 @@
     width: 100%;
   }
 }
+
+/* neutral overlay like the reference */
+.roleDeleteOverlay {
+  background: rgba(0, 0, 0, 0.4);
+}

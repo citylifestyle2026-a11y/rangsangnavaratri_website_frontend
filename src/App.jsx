@@ -14,6 +14,7 @@ import Login from "./Pages/Login";
 import DashboardPage from "./Pages/DashboardPage";
 import User from "./Pages/User";
 import Role from "./Pages/Role";
+import Permission from "./Pages/Permission";
 import Event from "./Pages/Event";
 import Booking from "./Pages/Booking";
 import ViewBooking from "./Pages/ViewBooking";
@@ -90,7 +91,6 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/user" element={<User />} />
-            <Route path="/role" element={<Role />} />
             <Route path="/event" element={<Event />} />
             <Route path="/create-event" element={<CreateEvent />} />
             <Route path="/view-event/:id" element={<ViewEvent />} />
@@ -107,6 +107,8 @@ function App() {
           <Route element={<ProtectedRoute adminOnly />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/role" element={<Role />} />
+            <Route path="/permission" element={<Permission />} />
           </Route>
 
           <Route element={<ProtectedRoute permission="Entry Report" />}>

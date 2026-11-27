@@ -1,20 +1,68 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaTimes } from "react-icons/fa";
-import "../assets/CSS/CreatePermissionModal.css";
+import { createPermissionApi, updatePermissionApi } from "../services/permissionService";
+import { getApiErrorMessage } from "../utilits/apiError";
+import { showError, showSuccess } from "../utilits/toast";
+import "../assets/CSS/CreateRoleModal.css";
 
-export default function CreatePermissionModal({ onClose, isEditMode = false, selectedPermission = null }) {
+// Add / Edit Permission. Uses the same modal look as Add Role.
+export default function CreatePermissionModal({
+  onClose,
+  onSaved,
+  isEditMode = false,
+  selectedPermission = null,
+}) {
   const [name, setName] = useState(selectedPermission?.name || "");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const handleSubmit = async () => {
+    if (saving) return;
+    if (!name.trim()) {
+      setError("Permission name is required.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = isEditMode
+        ? await updatePermissionApi(selectedPermission._id, { name: name.trim() })
+        : await createPermissionApi({ name: name.trim() });
+      showSuccess(res?.message || (isEditMode ? "Permission updated." : "Permission created."));
+      onSaved();
+    } catch (err) {
+      const message = getApiErrorMessage(err, "Failed to save permission.");
+      setError(message);
+      showError(message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <div className="permissionCreateOverlay" onClick={onClose}>
-      <div className="permissionCreateContainer" onClick={(e) => e.stopPropagation()}>
-        <div className="permissionCreateHeader">
-          <h2 className="permissionCreateTitle">
+    <div className="roleModalOverlay" onClick={onClose}>
+      <div
+        className="roleModalContainer roleModalContainer--small"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="permissionModalTitle"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="roleModalHeader">
+          <h2 className="roleModalTitle" id="permissionModalTitle">
             {isEditMode ? "Edit Permission" : "Add Permission"}
           </h2>
           <button
             type="button"
-            className="permissionCreateCloseIconButton"
+            className="roleModalCloseIconButton"
             onClick={onClose}
             aria-label="Close modal"
           >
@@ -22,25 +70,41 @@ export default function CreatePermissionModal({ onClose, isEditMode = false, sel
           </button>
         </div>
 
-        <div className="permissionCreateFieldGroup">
-          <label className="permissionCreateLabel">
-            Role <span className="permissionCreateRequired">*</span>
-          </label>
-          <input
-            type="text"
-            className="permissionCreateInput"
-            placeholder="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+        <div className="roleModalBody">
+          <div className="roleModalFieldGroup">
+            <label className="roleModalLabel" htmlFor="permissionName">
+              Permission <span className="roleModalRequired">*</span>
+            </label>
+            <input
+              id="permissionName"
+              type="text"
+              className="roleModalInput"
+              placeholder="Name"
+              value={name}
+              autoFocus
+              onChange={(e) => {
+                setName(e.target.value);
+                setError("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSubmit();
+              }}
+            />
+            {error && <span className="roleModalError">{error}</span>}
+          </div>
         </div>
 
-        <div className="permissionCreateFooter">
-          <button type="button" className="permissionCreateCloseButton" onClick={onClose}>
+        <div className="roleModalFooter">
+          <button type="button" className="roleModalCloseButton" onClick={onClose}>
             Close
           </button>
-          <button type="button" className="permissionCreateCreateButton">
-            {isEditMode ? "Save" : "Create"}
+          <button
+            type="button"
+            className="roleModalCreateButton"
+            onClick={handleSubmit}
+            disabled={saving}
+          >
+            {saving ? "Saving..." : isEditMode ? "Update" : "Create"}
           </button>
         </div>
       </div>

@@ -221,7 +221,7 @@ export default function User() {
     {
       key: "role",
       label: "Role",
-      render: (user) => user.role,
+      render: (user) => (typeof user.role === "object" ? user.role?.name : user.role) || "-",
     },
     {
       key: "createdBy",

@@ -1,172 +1,329 @@
-import { useEffect, useState } from "react";
-import { FaSort, FaSearch } from "react-icons/fa";
-import Sidebar from "../Components/Sidebar";
-import Header from "../Components/Header";
-import "../assets/CSS/Role.css";
-import PermissionModal from "../Components/PermissionModal";
-import { getRoleApi } from "../services/roleService";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { FaSearch, FaPlus } from "react-icons/fa";
+import CommonListLayout from "../Components/CommonListLayout";
+import CommonPageHeader from "../Components/CommonPageHeader";
+import CommonSelect from "../Components/CommonSelect";
+import CommonSearch from "../Components/CommonSearch";
+import CommonTable from "../Components/CommonTable";
+import CommonPagination from "../Components/CommonPagination";
+import RowActionMenu from "../Components/RowActionMenu";
+import CreateRoleModal from "../Components/CreateRoleModal";
+import PermissionModal from "../Components/PermissionModal";
+import DeleteRoleModal from "../Components/DeleteRoleModal";
+import { getRolesApi, deleteRoleApi, deleteRolesApi } from "../services/roleService";
 import { getApiErrorMessage } from "../utilits/apiError";
+import { showError, showSuccess } from "../utilits/toast";
+import { formatDateTime } from "../utilits/DateFormat";
+import "../assets/CSS/User.css";
+import "../assets/CSS/ManagePages.css";
 
-const columns = ["Name", "Permissions"];
+const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50, 100].map((n) => ({
+  value: n,
+  label: String(n),
+}));
 
 export default function Role() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [rowsPerPage, setRowsPerPage] = useState("10");
-  const [permissionModalRole, setPermissionModalRole] = useState(null);
-
-  const [role, setRole] = useState(null);
+  // ---------- list state ----------
+  const [roles, setRoles] = useState([]);
+  const [totalPermissions, setTotalPermissions] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [activePage, setActivePage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [search, setSearch] = useState("");
+
+  // ---------- selection + modals ----------
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [formModal, setFormModal] = useState(null); // { role|null }
+  const [permissionModalRole, setPermissionModalRole] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null); // role | { bulk:true }
+  const [deleting, setDeleting] = useState(false);
+
+  // Search waits half a second after the person stops typing
   useEffect(() => {
-    let isMounted = true;
+    const timer = setTimeout(() => {
+      setSearch(searchTerm.trim());
+      setActivePage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
-    const fetchRole = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await getRoleApi();
-        if (isMounted) {
-          setRole(response.data);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(getApiErrorMessage(err, "Failed to fetch role"));
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+  const loadRoles = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getRolesApi({ page: activePage, limit: rowsPerPage, search });
+      setRoles(res.roles || []);
+      setTotalPermissions(res.totalPermissions || 0);
+      setTotal(res.total || 0);
+      setTotalPages(Math.max(1, res.totalPages || 1));
+    } catch (err) {
+      setRoles([]);
+      setError(getApiErrorMessage(err, "Failed to load roles."));
+    } finally {
+      setLoading(false);
+    }
+  }, [activePage, rowsPerPage, search]);
+
+  useEffect(() => {
+    loadRoles();
+  }, [loadRoles]);
+
+  // A page/search change shows different rows, so the old ticks no longer apply
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [activePage, rowsPerPage, search]);
+
+  // ---------- selection ----------
+  const allOnPageSelected =
+    roles.length > 0 && roles.every((r) => selectedIds.includes(r._id));
+
+  const toggleAll = () => {
+    setSelectedIds(allOnPageSelected ? [] : roles.map((r) => r._id));
+  };
+
+  const toggleOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  // ---------- delete ----------
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      const res = deleteTarget.bulk
+        ? await deleteRolesApi(selectedIds)
+        : await deleteRoleApi(deleteTarget._id);
+      showSuccess(res?.message || "Deleted successfully.");
+      setDeleteTarget(null);
+      setSelectedIds([]);
+      // If the last row of a later page was removed, step back one page
+      if (roles.length === (deleteTarget.bulk ? selectedIds.length : 1) && activePage > 1) {
+        setActivePage((p) => p - 1);
+      } else {
+        loadRoles();
       }
-    };
+    } catch (err) {
+      showError(getApiErrorMessage(err, "Failed to delete."));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
-    fetchRole();
+  const permissionLabel = (role) => {
+    const count = role.permissions?.length || 0;
+    if (totalPermissions > 0 && count === totalPermissions) return "All Permission";
+    return `${count} Permission`;
+  };
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  // ---------- table ----------
+  const columns = useMemo(
+    () => [
+      {
+        key: "select",
+        sortable: false,
+        headerClassName: "manage__checkCell",
+        cellClassName: "manage__checkCell",
+        label: (
+          <input
+            type="checkbox"
+            className="manage__checkbox"
+            aria-label="Select all roles on this page"
+            checked={allOnPageSelected}
+            onChange={toggleAll}
+          />
+        ),
+        render: (role) => (
+          <input
+            type="checkbox"
+            className="manage__checkbox"
+            aria-label={`Select ${role.name}`}
+            checked={selectedIds.includes(role._id)}
+            onChange={() => toggleOne(role._id)}
+          />
+        ),
+      },
+      {
+        key: "name",
+        label: "Name",
+        render: (role) => <span className="manage__name">{role.name}</span>,
+      },
+      { key: "guard", label: "Guard", render: (role) => role.guard || "web" },
+      {
+        key: "permission",
+        label: "Permission",
+        sortable: false,
+        render: (role) => (
+          <button
+            type="button"
+            className="manage__link"
+            onClick={() => setPermissionModalRole(role)}
+          >
+            {permissionLabel(role)}
+          </button>
+        ),
+      },
+      { key: "created", label: "Created", render: (role) => formatDateTime(role.createdAt) },
+      { key: "updated", label: "Updated", render: (role) => formatDateTime(role.updatedAt) },
+      {
+        key: "action",
+        label: "Action",
+        sortable: false,
+        headerClassName: "manage__actionCell",
+        cellClassName: "manage__actionCell",
+        render: (role) => (
+          <RowActionMenu
+            onEdit={() => setFormModal({ role })}
+            onDelete={() => setDeleteTarget(role)}
+          />
+        ),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [roles, selectedIds, allOnPageSelected, totalPermissions]
+  );
 
-  const roleMatchesSearch =
-    !!role && role.role.toLowerCase().includes(searchTerm.toLowerCase());
-
-  const visibleRoles = roleMatchesSearch ? [role] : [];
+  const rangeStart = total === 0 ? 0 : (activePage - 1) * rowsPerPage + 1;
+  const rangeEnd = Math.min(activePage * rowsPerPage, total);
 
   return (
-    <div className="rolePage appPage">
-      <Sidebar />
+    <CommonListLayout
+      pageClassName="userPage__page"
+      mainAreaClassName="userPage__mainArea"
+      contentClassName="userPage__content"
+      headerTitle="Role"
+      outsideMainArea={
+        <>
+          {formModal && (
+            <CreateRoleModal
+              selectedRole={formModal.role}
+              isEditMode={Boolean(formModal.role)}
+              onClose={() => setFormModal(null)}
+              onSaved={() => {
+                setFormModal(null);
+                loadRoles();
+              }}
+            />
+          )}
 
-      <div className="mainArea appMain">
-        <Header title="Role" />
+          {permissionModalRole && (
+            <PermissionModal
+              role={permissionModalRole}
+              isAll={permissionLabel(permissionModalRole) === "All Permission"}
+              onClose={() => setPermissionModalRole(null)}
+            />
+          )}
 
-        <div className="content appContent">
-          <div className="topRow">
-            <div>
-              <h1 className="pageRoleTitle appPageTitle">Role</h1>
-              <div className="breadcrumb">
-                <Link to="/dashboard"><span style={{color:"#9a9ca8"}}>Dashboard</span></Link>
-                <span>-</span>
-                <span className="active">Role</span>
-              </div>
-            </div>
+          {deleteTarget && (
+            <DeleteRoleModal
+              roleName={
+                deleteTarget.bulk
+                  ? `${selectedIds.length} selected role${selectedIds.length > 1 ? "s" : ""}`
+                  : deleteTarget.name
+              }
+              deleting={deleting}
+              onClose={() => setDeleteTarget(null)}
+              onConfirm={handleDeleteConfirm}
+            />
+          )}
+        </>
+      }
+    >
+      <CommonPageHeader
+        containerClassName="userPage__topRow"
+        title="Role"
+        titleClassName="userPage__pageTitle"
+        titleStyle={{ textAlign: "start", display: "block" }}
+        breadcrumb={
+          <div className="userPage__breadcrumb">
+            <Link to="/dashboard">
+              <span style={{ color: "#9a9ca8" }}>Dashboard</span>
+            </Link>
+            <span>-</span>
+            <span className="userPage__breadcrumbActive">Role</span>
           </div>
+        }
+        actions={
+          selectedIds.length > 0 ? (
+            <button
+              type="button"
+              className="userPage__createButton"
+              onClick={() => setDeleteTarget({ bulk: true })}
+            >
+              Delete Selected
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="userPage__createButton"
+              onClick={() => setFormModal({ role: null })}
+            >
+              <FaPlus />
+              Create Role
+            </button>
+          )
+        }
+      />
 
-          <div className="tableCard appCard">
-            {/* <div className="tableControls">
-              <select
-                className="rowsSelect"
-                value={rowsPerPage}
-                onChange={(e) => setRowsPerPage(e.target.value)}
-              >
-                <option value="5">5</option>
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-              </select>
+      <div className="userPage__tableCard appCard">
+        <div className="userPage__tableControls">
+          <CommonSelect
+            className="userPage__rowsSelect"
+            value={rowsPerPage}
+            onChange={(e) => {
+              setRowsPerPage(Number(e.target.value));
+              setActivePage(1);
+            }}
+            options={ROWS_PER_PAGE_OPTIONS}
+          />
 
-              <div className="searchRoleBox">
-                <FaSearch />
-                <input
-                  type="text"
-                  className="searchRoleInput"
-                  placeholder="Search..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-            </div> */}
-
-            <div className="tableWrapper">
-              <table className="roleTable">
-                <thead>
-                  <tr>
-                    {columns.map((col) => (
-                      <th key={col}>
-                        <span className="thContent">
-                          {col !== "Permissions" && <FaSort className="userPage__sortIcon" />}
-                          {col}
-                                                  </span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan={columns.length}>Loading...</td>
-                    </tr>
-                  ) : error ? (
-                    <tr>
-                      <td colSpan={columns.length}>{error}</td>
-                    </tr>
-                  ) : visibleRoles.length === 0 ? (
-                    <tr>
-                      <td colSpan={columns.length}>No Role Found</td>
-                    </tr>
-                  ) : (
-                    visibleRoles.map((r) => (
-                      <tr key={r.role}>
-                        <td className="roleName">{r.role}</td>
-                        <td>
-                          <span
-                            className="permissionLink"
-                            onClick={() => setPermissionModalRole(r)}
-                          >
-                            {r.permissions.length} Permission
-                            {r.permissions.length !== 1 ? "s" : ""}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="tableFooter">
-              Show {visibleRoles.length > 0 ? "1 - 1" : "0"} of {role ? 1 : 0}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {permissionModalRole && (
-        <div
-          tabIndex={-1}
-          autoFocus
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setPermissionModalRole(null);
-            }
-          }}
-        >
-          <PermissionModal
-            role={permissionModalRole}
-            onClose={() => setPermissionModalRole(null)}
+          <CommonSearch
+            containerClassName="userPage__searchBox"
+            inputClassName="userPage__searchInput"
+            icon={<FaSearch />}
+            type="text"
+            placeholder="Search..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-      )}
-    </div>
+
+        <div className="userPage__tableWrapper">
+          <CommonTable
+            columns={columns}
+            data={roles}
+            rowKey="_id"
+            loading={loading}
+            loadingMessage="Loading roles..."
+            error={error}
+            emptyMessage="No roles found."
+            tableClassName="userPage__table"
+            thContentClassName="userPage__thContent"
+            sortIconClassName="userPage__sortIcon"
+          />
+        </div>
+
+        <CommonPagination
+          currentPage={activePage}
+          totalPages={totalPages}
+          rangeStart={rangeStart}
+          rangeEnd={rangeEnd}
+          totalItems={total}
+          showControls={total > rowsPerPage}
+          onPageSelect={(page) => setActivePage(page)}
+          onPrevious={() => setActivePage((p) => Math.max(1, p - 1))}
+          onNext={() => setActivePage((p) => Math.min(totalPages, p + 1))}
+          prevDisabled={activePage === 1}
+          nextDisabled={activePage === totalPages}
+        />
+      </div>
+    </CommonListLayout>
   );
 }

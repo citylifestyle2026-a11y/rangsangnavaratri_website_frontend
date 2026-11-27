@@ -1,0 +1,68 @@
+/* Shared bits for the Role and Permission lists (the rest comes from User.css) */
+
+/* Checkbox: soft grey square, blue when ticked (as in the reference) */
+.manage__checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 6px;
+  background-color: var(--admin-btn-muted-bg);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.15s ease;
+}
+
+.manage__checkbox:hover {
+  background-color: #e4e5e9;
+}
+
+.manage__checkbox:checked {
+  background-color: var(--admin-link);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 14px;
+}
+
+.manage__checkbox:focus-visible {
+  outline: 2px solid var(--admin-link);
+  outline-offset: 2px;
+}
+
+.manage__checkCell {
+  width: 56px;
+}
+
+.manage__actionCell {
+  text-align: right;
+  position: relative;
+}
+
+.manage__name {
+  font-weight: 500;
+  color: var(--admin-text);
+}
+
+/* "All Permission" / "3 Permission" link */
+.manage__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--admin-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.manage__link:hover {
+  color: var(--admin-accent);
+}
+
+.manage__link:focus-visible {
+  outline: 2px solid var(--admin-link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

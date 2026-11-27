@@ -155,3 +155,19 @@
     width: 100%;
   }
 }
+
+/* neutral overlay like the reference */
+.permissionModalOverlay {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* reference look: blue role name, dark numbers */
+.permissionModalRole {
+  color: var(--admin-link);
+  font-weight: 500;
+}
+
+.permissionModalItemNumber {
+  color: var(--admin-text);
+  font-weight: 400;
+}

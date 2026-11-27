@@ -7,6 +7,7 @@ import { clearUserState } from "../redux/user/userSlice";
 import "../assets/CSS/CreateUserModal.css";
 import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";
+import { getRolesApi } from "../services/roleService";
 import {
   isValidMobileNumber,
   toLocalMobileNumber,
@@ -31,6 +32,32 @@ export default function CreateUserModal({
     password: "",
     confirmPassword: "",
   });
+
+  // Roles come from the Role page. Until the Roles API answers (or if it is
+  // not available yet) the old single "Checker" choice keeps the form working.
+  const [roleOptions, setRoleOptions] = useState([{ value: "checker", label: "Checker" }]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await getRolesApi({ page: 1, limit: 100 });
+        const list = (res.roles || []).map((r) => ({ value: r._id, label: r.name }));
+        if (active && list.length > 0) {
+          setRoleOptions(list);
+          // A role that is not in the list (e.g. the old "checker") must be picked again
+          setFormData((prev) =>
+            list.some((o) => o.value === prev.role) ? prev : { ...prev, role: "" }
+          );
+        }
+      } catch {
+        /* keep the fallback option */
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const { loading, error } = useSelector((state) => state.user);
 
@@ -72,7 +99,10 @@ export default function CreateUserModal({
           editUserData.email === "-"
             ? ""
             : editUserData.email || "",
-        role: "checker",
+        role:
+          (typeof editUserData.role === "object"
+            ? editUserData.role?._id
+            : editUserData.roleId || editUserData.role) || "checker",
         password: "",
         confirmPassword: "",
       });
@@ -145,6 +175,10 @@ export default function CreateUserModal({
       errors.name = "Name is required.";
     }
 
+    if (!formData.role) {
+      errors.role = "Role is required.";
+    }
+
     if (!formData.mobile.trim()) {
       errors.mobile = "Mobile number is required.";
     } else if (!isValidMobileNumber(formData.mobile)) {
@@ -208,7 +242,7 @@ export default function CreateUserModal({
     if (formData.email.trim()) {
       payload.append("email", formData.email.trim());
     }
-    payload.append("role", "checker");
+    payload.append("role", formData.role);
 
     if (formData.password) {
       payload.append("password", formData.password);
@@ -359,7 +393,11 @@ export default function CreateUserModal({
               <option value="" disabled>
                 select an option
               </option>
-              <option value="checker">Checker</option>
+              {roleOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
             {formErrors.role && <p className="fieldError">{formErrors.role}</p>}
           </div>
