@@ -1,0 +1,738 @@
+/* Expense + Income pages (Components/LedgerPage.jsx and its two modals).
+   The list/table/action-dropdown rules follow the same layout as the other
+   admin list pages, under the ledgerPage__ / ledgerAction__ prefixes. Ledger-only additions (header
+   buttons, summary card, tag chip, amount cell, modal) are at the bottom. */
+
+.ledgerPage__page {
+  min-height: 100vh;
+  background-color: #f7f7f9;
+}
+
+.ledgerPage__mainArea {
+  margin-left: 240px;
+  min-height: 100vh;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ledgerPage__content {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 36px 50px 36px;
+}
+
+.ledgerPage__topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ledgerPage__pageTitle {
+  color: #1b2a4e;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 4px 0;
+}
+
+.ledgerPage__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #9a9ca8;
+}
+
+.ledgerPage__breadcrumbActive {
+  color: var(--admin-accent);
+}
+
+.ledgerPage__createButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--admin-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.ledgerPage__createButton:hover {
+  background-color: var(--admin-accent-strong);
+  transform: translateY(-1px);
+}
+
+.ledgerPage__tableCard {
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+  min-width: 0;
+  overflow: visible;
+}
+
+.ledgerPage__tableControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.ledgerPage__rowsSelect {
+  padding: 10px 14px;
+  border: none;
+  background-color: #f2f3f6;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: #1b2a4e;
+  outline: none;
+  cursor: pointer;
+  min-width: 90px;
+}
+
+.ledgerPage__searchBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #f2f3f6;
+  border-radius: 8px;
+  padding: 10px 16px;
+  width: 260px;
+}
+
+.ledgerPage__searchBox svg {
+  color: #9a9ca8;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.ledgerPage__searchInput {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13.5px;
+  color: #1b2a4e;
+  width: 100%;
+}
+
+.ledgerPage__searchInput::placeholder {
+  color: #a7abbd;
+}
+
+/* Only this element scrolls horizontally on mobile */
+.ledgerPage__tableWrapper {
+  width: 100%;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  min-height: fit-content;
+  height: auto;
+  padding-bottom: 72px; /* dropdown mate space */
+  box-sizing: border-box;
+}
+
+.ledgerPage__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.ledgerPage__table thead th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a9ca8;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eef0f2;
+  white-space: nowrap;
+}
+
+.ledgerPage__thContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ledgerPage__sortIcon {
+  font-size: 10px;
+  color: #c4c6d2;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The active sort column's arrow picks up the accent colour so the
+   current ordering is readable at a glance. */
+.ledgerPage__sortIconActive {
+  color: var(--admin-accent);
+}
+
+/* Interactive header for the server-sortable columns. Inherits the th's
+   own typography so a sortable header is visually identical to a plain
+   one apart from the cursor and the arrow state. */
+.ledgerPage__sortHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.ledgerPage__sortHeader:hover {
+  color: #1b2a4e;
+}
+
+.ledgerPage__sortHeader:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ledgerPage__table tbody td {
+  padding: 16px 14px;
+  font-size: 14px;
+  color: #3a3d4d;
+  border-bottom: 1px solid #f2f3f6;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ledgerPage__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ledgerPage__categoryName {
+  font-weight: 600;
+  color: #1b2a4e;
+}
+
+/* Description is the one free-text column long enough to need wrapping —
+   without this it would stretch the row far past the viewport. */
+.ledgerPage__descriptionCell {
+  white-space: normal;
+  max-width: 320px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+@media (max-width: 1023px) {
+  .ledgerPage__mainArea {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .ledgerPage__content {
+    padding: 24px 24px 40px 24px;
+  }
+}
+
+@media (max-width: 992px) {
+  .ledgerPage__pageTitle {
+    font-size: 22px;
+  }
+
+  .ledgerPage__tableCard {
+    padding: 20px;
+  }
+
+  .ledgerPage__table thead th,
+  .ledgerPage__table tbody td {
+    padding: 12px 12px;
+  }
+}
+
+/* Tablet: 768px - 1024px */
+@media (max-width: 1024px) and (min-width: 768px) {
+  .ledgerPage__tableControls {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .ledgerPage__rowsSelect {
+    flex: 0 1 140px;
+  }
+
+  .ledgerPage__searchBox {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+}
+
+/* Mobile: below 768px */
+@media (max-width: 767px) {
+  .ledgerPage__content {
+    padding: 22px 18px 40px 18px;
+  }
+
+  .ledgerPage__pageTitle {
+    font-size: 19px;
+  }
+
+  .ledgerPage__breadcrumb {
+    font-size: 12px;
+  }
+
+  .ledgerPage__tableCard {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .ledgerPage__table thead th {
+    font-size: 11px;
+    padding: 10px 10px;
+  }
+
+  .ledgerPage__table tbody td {
+    font-size: 13px;
+    padding: 11px 10px;
+  }
+
+  .ledgerPage__topRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledgerPage__createButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ledgerPage__pageTitle,
+  .ledgerPage__breadcrumb {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .ledgerPage__tableControls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledgerPage__rowsSelect {
+    width: 100%;
+  }
+
+  .ledgerPage__searchBox {
+    width: 100%;
+  }
+
+  .ledgerPage__table td,
+  .ledgerPage__table th {
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 380px) {
+  .ledgerPage__content {
+    padding: 18px 14px 32px 14px;
+  }
+
+  .ledgerPage__tableCard {
+    padding: 14px;
+  }
+}
+
+/* ===== Action Dropdown (ledgerAction__ prefix) ===== */
+
+.ledgerAction__wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.ledgerAction__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: #3a3d4d;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ledgerAction__button:hover {
+  background-color: #f8fafc;
+  border-color: #d7dae1;
+}
+
+.ledgerAction__icon {
+  font-size: 11px;
+  color: #9a9ca8;
+}
+
+.ledgerAction__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 140px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 99999;
+}
+
+.ledgerAction__menuOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.ledgerAction__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #3a3d4d;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ledgerAction__item:hover {
+  background-color: #f8fafc;
+}
+
+
+
+/* ===== Header: "Add Tag" + "Add Expenses/Incomes" buttons ===== */
+
+.ledgerPage__headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ledgerPage__createButton {
+  padding: 10px 18px;
+  font-size: 13px;
+}
+
+/* ===== Summary card ===== */
+
+.ledgerPage__summaryCard {
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  padding: 22px 26px;
+  margin-bottom: 22px;
+}
+
+.ledgerPage__summaryLine {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1b2a4e;
+  line-height: 1.9;
+}
+
+.ledgerPage__summaryValue {
+  font-weight: 700;
+}
+
+.ledgerPage__summaryValueAccent {
+  color: var(--admin-accent);
+}
+
+/* ===== Table extras ===== */
+
+.ledgerPage__tagSelect {
+  min-width: 150px;
+  max-width: 220px;
+}
+
+.ledgerPage__tagChip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--admin-accent-soft);
+  color: var(--admin-accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.ledgerPage__nameCell {
+  font-weight: 600;
+  color: #1b2a4e;
+}
+
+.ledgerPage__amountCell {
+  font-weight: 700;
+  color: #1b2a4e;
+}
+
+@media (max-width: 767px) {
+  .ledgerPage__headerActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ledgerPage__headerActions .ledgerPage__createButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ledgerPage__tagSelect {
+    max-width: none;
+    width: 100%;
+  }
+
+  .ledgerPage__summaryCard {
+    padding: 16px 18px;
+  }
+
+  .ledgerPage__summaryLine {
+    font-size: 13.5px;
+  }
+}
+
+/* ===== Modal (ledgerModal__ prefix) ===== */
+
+.ledgerModal__overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+  opacity: 0;
+  animation: ledgerModalFadeIn 0.25s ease forwards;
+}
+
+@keyframes ledgerModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ledgerModal__box {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  padding: 30px 34px 26px 34px;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: scale(0.94) translateY(10px);
+  animation: ledgerModalPopIn 0.28s ease forwards;
+  animation-delay: 0.05s;
+}
+
+.ledgerModal__boxSmall {
+  max-width: 520px;
+}
+
+@keyframes ledgerModalPopIn {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ledgerModal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.ledgerModal__title {
+  color: #1b2a4e;
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.ledgerModal__closeIcon {
+  background: transparent;
+  border: none;
+  color: #9a9ca8;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ledgerModal__closeIcon:hover {
+  background-color: #f2f3f6;
+  color: #1b2a4e;
+}
+
+.ledgerModal__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 22px;
+}
+
+.ledgerModal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ledgerModal__fieldFull {
+  grid-column: 1 / -1;
+}
+
+.ledgerModal__fieldHalf {
+  grid-column: span 1;
+}
+
+.ledgerModal__label {
+  color: #1b2a4e;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.ledgerModal__required {
+  color: #e0331e;
+}
+
+.ledgerModal__input {
+  padding: 12px 14px;
+  border: 1px solid #e3e4ea;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #1b2a4e;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ledgerModal__select {
+  cursor: pointer;
+  background-color: #f9f9f9;
+}
+
+.ledgerModal__textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.ledgerModal__input::placeholder {
+  color: #a7abbd;
+}
+
+.ledgerModal__input:focus {
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 4px var(--admin-focus-ring);
+}
+
+.ledgerModal__error {
+  color: #dc3545;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.ledgerModal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.ledgerModal__btnClose {
+  background-color: #eceef2;
+  color: #3a3d4d;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 26px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ledgerModal__btnClose:hover {
+  background-color: #e0e3e9;
+}
+
+.ledgerModal__btnPrimary {
+  background-color: var(--admin-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 30px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.ledgerModal__btnPrimary:hover:not(:disabled) {
+  background-color: var(--admin-accent-strong);
+  transform: translateY(-1px);
+}
+
+.ledgerModal__btnPrimary:disabled,
+.ledgerModal__btnClose:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .ledgerModal__box {
+    padding: 24px 20px 20px 20px;
+  }
+
+  .ledgerModal__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ledgerModal__footer {
+    justify-content: stretch;
+  }
+
+  .ledgerModal__btnPrimary,
+  .ledgerModal__btnClose {
+    flex: 1;
+  }
+}

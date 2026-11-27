@@ -120,17 +120,6 @@ export default function DashboardPage() {
     };
   }, [activeEventEndDateTime, dispatch, selectedEventId]);
 
-  const eventDateRange = useMemo(() => {
-    if (!activeEvent?.startDateTime || !activeEvent?.endDateTime) return "";
-    const fmt = (d) =>
-      new Date(d).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
-    return `${fmt(activeEvent.startDateTime)} - ${fmt(activeEvent.endDateTime)}`;
-  }, [activeEvent?.startDateTime, activeEvent?.endDateTime]);
-
   // The overall stat counts from dashboard.service.js's
   // getDashboardCounts(). Each is a single number — the backend doesn't
   // return a date-wise or ticket-wise breakdown for these, so every
@@ -196,6 +185,73 @@ export default function DashboardPage() {
     [dashboardData]
   );
 
+  // ---------- helpers for the new layout ----------
+  const money = (n) => `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
+  const fmtDate = (d) =>
+    new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+  const todayRows = useMemo(
+    () =>
+      (dashboardData?.todayPassBookingCounts || []).map((r) => ({
+        label: r.ticketName,
+        value: String(r.qty),
+        value2: money(r.amount),
+      })),
+    [dashboardData]
+  );
+
+  const passRows = useMemo(
+    () =>
+      (dashboardData?.passBookingCounts || []).map((r) => ({
+        label: r.ticketName,
+        value: String(r.qty),
+        value2: money(r.amount),
+      })),
+    [dashboardData]
+  );
+
+  // Date-wise rows: "Total Booking" uses ticket allowDates, "Booking
+  // Counts" uses the day each booking was created.
+  const totalBookingRows = useMemo(
+    () =>
+      (dashboardData?.totalBookingDetails || []).map((r) => ({
+        label: fmtDate(r.date),
+        value: String(r.count),
+      })),
+    [dashboardData]
+  );
+
+  const bookingCountRows = useMemo(
+    () =>
+      (dashboardData?.bookingCounts || []).map((r) => ({
+        label: fmtDate(r.date),
+        value: String(r.count),
+      })),
+    [dashboardData]
+  );
+
+  // Optional — only shown with data once the backend sends them.
+  const crewRows = useMemo(
+    () =>
+      (dashboardData?.crewCounts || []).map((r) => ({
+        label: fmtDate(r.date),
+        value: String(r.count),
+      })),
+    [dashboardData]
+  );
+
+  const bookingIncome = dashboardData?.totalPassAmount || 0;
+  const otherIncome = dashboardData?.totalIncome || 0;
+  const totalExpense = dashboardData?.totalExpense || 0;
+  const balance = bookingIncome + otherIncome - totalExpense;
+
+  const showSkeleton = loading && !dashboardData;
+  const showBody = !showSkeleton && !(error && !dashboardData);
+
   return (
     <div className="dashboardPage appPage">
       <Sidebar />
@@ -210,12 +266,6 @@ export default function DashboardPage() {
               <p className="pageSubtitle" style={{ margin: 0 }}>Dashboard</p>
             </div>
 
-            {/* Event selector: defaults to the currently active event (or
-                the most recently expired one). Only ACTIVE events are
-                listed (an Admin-deactivated event is intentionally left
-                out) — but any active event, including an expired one,
-                can be picked to view its own data on its own. Never
-                combines two events' numbers together. */}
             <div className="dashboardPage-eventSelectWrap">
               <span className="dashboardPage-eventSelectLabel">Event</span>
               <CommonSelect
@@ -228,6 +278,11 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {/* Red event banner */}
+          <div className="banner">
+            {activeEvent?.title || (showSkeleton ? "Loading…" : "No Active Event")}
+          </div>
+
           <div className="dashboardPage-body">
             {error && (
               <div className="dashboardErrorBar">
@@ -238,55 +293,22 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {loading && !dashboardData ? (
-              <>
-                <section className="eventInfoCard">
-                  <div className="skeletonBlock skeletonAmount" />
-                  <div className="skeletonBlock skeletonRow" style={{ marginTop: 14 }} />
-                </section>
-                <div className="statGrid">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <DashboardCardSkeleton key={i} />
-                  ))}
+            {showSkeleton && (
+              <div className="dashCols">
+                <div className="dashCol">
+                  <DashboardCardSkeleton />
+                  <DashboardCardSkeleton />
                 </div>
-              </>
-            ) : error && !dashboardData ? (
-              // Request failed and there's no prior data to fall back on —
-              // the error bar above already shows the message and Retry,
-              // so render nothing here rather than empty-state cards that
-              // would make a failure look like "no data".
-              null
-            ) : (
+                <div className="dashCol">
+                  <DashboardCardSkeleton />
+                  <DashboardCardSkeleton />
+                </div>
+              </div>
+            )}
+
+            {showBody && (
               <>
-                {/* Active event — one compact card (replaces the separate
-                    blue banner + the tall full-width "Active Event" table). */}
-                <section className="eventInfoCard">
-                  <div className="eventInfoCard__head">
-                    <span className="eventInfoCard__tag">Active Event</span>
-                    <h2 className="eventInfoCard__title">
-                      {activeEvent?.title || "No Active Event"}
-                    </h2>
-                  </div>
-
-                  {activeEvent && (
-                    <dl className="eventInfoCard__grid">
-                      <div className="eventInfoCard__item">
-                        <dt>Venue</dt>
-                        <dd>{activeEvent.venueName || "-"}</dd>
-                      </div>
-                      <div className="eventInfoCard__item">
-                        <dt>Duration</dt>
-                        <dd>{eventDateRange || "-"}</dd>
-                      </div>
-                      <div className="eventInfoCard__item">
-                        <dt>Address</dt>
-                        <dd>{activeEvent.address || "-"}</dd>
-                      </div>
-                    </dl>
-                  )}
-                </section>
-
-                <div className="statGrid">
+                <div className="statGrid statGrid--top">
                   {[...statCards, notScannedCard].map((card) => (
                     <DashboardCard
                       key={card.key}
@@ -299,19 +321,86 @@ export default function DashboardPage() {
                     />
                   ))}
                 </div>
+
+                <div className="dashCols">
+                  {/* LEFT column */}
+                  <div className="dashCol">
+                    <DashboardCard
+                      title="Today Booking"
+                      columns={["Date", "QTY"]}
+                      rows={
+                        dashboardData?.todayBooking
+                          ? [{ label: fmtDate(new Date().toISOString()), value: String(dashboardData.todayBooking) }]
+                          : []
+                      }
+                      emptyText={dashboardData?.todayBooking ? undefined : "No Bookings Available"}
+                    />
+
+                    <DashboardCard
+                      title="Total Booking"
+                      amountValue={Number(dashboardData?.totalBooking || 0).toLocaleString("en-IN")}
+                      amountLabel="Total Booking"
+                      columns={["Date", "QTY"]}
+                      rows={totalBookingRows}
+                      emptyText={totalBookingRows.length ? undefined : "No Bookings Available"}
+                    />
+
+                    <DashboardCard
+                      title="Crew Counts"
+                      columns={["Date", "Counts"]}
+                      rows={crewRows}
+                      emptyText={crewRows.length ? undefined : "No Crew Available"}
+                    />
+
+                    <DashboardCard
+                      title="Balance"
+                      amountValue={money(balance)}
+                      amountLabel="Balance"
+                      columns={["Description", "Amount"]}
+                      rows={[
+                        { label: "Income", value: money(otherIncome) },
+                        { label: "Booking Income", value: money(bookingIncome) },
+                        { label: "Expense", value: money(totalExpense) },
+                      ]}
+                    />
+                  </div>
+
+                  {/* RIGHT column */}
+                  <div className="dashCol">
+                    <DashboardCard
+                      title="Today Pass Booking"
+                      amountValue={String(dashboardData?.todayPassBooking || 0)}
+                      amountLabel="Today Pass Booking"
+                      secondaryAmountValue={money(dashboardData?.todayPassAmount)}
+                      secondaryAmountLabel="Total Amount"
+                      columns={["Date", "QTY", "Amount"]}
+                      rows={todayRows}
+                      emptyText={todayRows.length ? undefined : "No Bookings Available"}
+                    />
+
+                    <DashboardCard
+                      title="Total Pass Booking"
+                      amountValue={Number(dashboardData?.totalPassBooking || 0).toLocaleString("en-IN")}
+                      amountLabel="Total Pass Booking"
+                      secondaryAmountValue={money(dashboardData?.totalPassAmount)}
+                      secondaryAmountLabel="Total Amount"
+                      columns={["Date", "QTY", "Amount"]}
+                      rows={passRows}
+                      emptyText={passRows.length ? undefined : "No Bookings Available"}
+                    />
+
+                    <DashboardCard
+                      title="Booking Counts"
+                      columns={["Date", "Counts"]}
+                      rows={bookingCountRows}
+                      emptyText={bookingCountRows.length ? undefined : "No Bookings Available"}
+                    />
+                  </div>
+                </div>
               </>
             )}
           </div>
         </div>
-
-        {/* <div className="footer">
-          <span>2026 © Keenthemes</span>
-          <div className="footerLinks">
-            <span>About</span>
-            <span>Support</span>
-            <span>Purchase</span>
-          </div>
-        </div> */}
       </div>
     </div>
   );
@@ -319,9 +408,11 @@ export default function DashboardPage() {
 
 function DashboardCardSkeleton() {
   return (
-    <div className="card card--compact cardSkeleton">
+    <div className="card cardSkeleton">
       <div className="skeletonBlock skeletonAmount" />
-      <div className="skeletonBlock skeletonRow" style={{ marginBottom: 0 }} />
+      <div className="skeletonBlock skeletonRowHeader" />
+      <div className="skeletonBlock skeletonRow" />
+      <div className="skeletonBlock skeletonRow" />
     </div>
   );
 }

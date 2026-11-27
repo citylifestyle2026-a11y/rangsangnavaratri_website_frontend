@@ -28,9 +28,8 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Profile from "./Pages/Profile";
 import Admin from "./Pages/Admin";
-import ContactList from "./Pages/ContactList";
-import EventHistory from "./Pages/EventHistory";
-import CompanyCategory from "./Pages/CompanyCategory";
+import Expense from "./Pages/Expense";
+import Income from "./Pages/Income";
 import TopProgressLoader from "./Components/TopProgressLoader";
 
 // Every page of the app now belongs to the same (private) product, so the
@@ -99,9 +98,6 @@ function App() {
             <Route path="/view-booking/:id" element={<ViewBooking />} />
             <Route path="/register-users/:id" element={<RegisterUsers />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/contact-list" element={<ContactList />} />
-            <Route path="/event-history" element={<EventHistory />} />
-            <Route path="/company-categories" element={<CompanyCategory />} />
           </Route>
 
           <Route element={<ProtectedRoute adminOnly />}>
@@ -109,6 +105,8 @@ function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="/role" element={<Role />} />
             <Route path="/permission" element={<Permission />} />
+            <Route path="/expense" element={<Expense />} />
+            <Route path="/income" element={<Income />} />
           </Route>
 
           <Route element={<ProtectedRoute permission="Entry Report" />}>

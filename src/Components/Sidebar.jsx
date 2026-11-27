@@ -6,9 +6,11 @@ import {
   MdDashboard,
   MdClose,
   MdKeyboardArrowDown,
+  MdKeyboardDoubleArrowLeft,
+  MdKeyboardDoubleArrowRight,
 } from 'react-icons/md';
 
-import { FaUsers, FaAddressBook } from 'react-icons/fa';
+import { FaUsers, FaRupeeSign, FaPiggyBank } from 'react-icons/fa';
 
 import {
   BsCalendarEventFill,
@@ -26,7 +28,16 @@ const menuItems = [
     icon: <MdDashboard />,
     path: '/dashboard',
   },
- 
+  {
+    label: 'User Management',
+    icon: <FaUsers />,
+    submenu: [
+      { label: 'Users', path: '/user' },
+      { label: 'Roles', path: '/role' },
+      { label: 'Permissions', path: '/permission' },
+      { label: 'Admins', path: '/admin' },
+    ],
+  },
   {
     label: 'Add Event',
     icon: <BsCalendarEventFill />,
@@ -38,36 +49,20 @@ const menuItems = [
     path: '/booking',
   },
   {
+    label: 'Incomes',
+    icon: <FaPiggyBank />,
+    path: '/income',
+  },
+  {
+    label: 'Expenses',
+    icon: <FaRupeeSign />,
+    path: '/expense',
+  },
+  {
+    // Label stays 'Entry Report' — the permission checks below match on it.
     label: 'Entry Report',
     icon: <FaFlag />,
     path: '/entry-report',
-  },
-   {
-    label: 'Contact List',
-    icon: <FaAddressBook />,
-    submenu: [
-      // Admin Contact List lives at /contact-list — '/contact' is the
-      // PUBLIC marketing contact page (see App.jsx) and must stay that
-      // way.
-      { label: 'Contact List', path: '/contact-list' },
-      { label: 'Company Category', path: '/company-categories' },
-      // Edition master data — feeds the Edition checkboxes on the Event
-      // History page below (see models/contactEventHistory.model.js).
-      // { label: 'Editions', path: '/editions' },
-      // Event History is its own standalone page — "Add Details" picks
-      // the Contact itself from a dropdown inside the modal.
-      { label: 'Event History', path: '/event-history' },
-    ],
-  },
-   {
-    label: 'User Management',
-    icon: <FaUsers />,
-    submenu: [
-      { label: 'Users', path: '/user' },
-      { label: 'Roles', path: '/role' },
-      { label: 'Permissions', path: '/permission' },
-      { label: 'Admins', path: '/admin' },
-    ],
   },
 ];
 
@@ -121,9 +116,32 @@ export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedMenu, setExpandedMenu] = useState(null);
 
+  // Desktop only: collapse the sidebar to an icon-only rail. The choice is
+  // remembered, and a class on <body> lets the page content (margin-left)
+  // follow the sidebar width without every page needing to know about it.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('sidebarCollapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
+    try {
+      localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
+    } catch {
+      /* storage unavailable — keep working without persistence */
+    }
+    return () => document.body.classList.remove('sidebar-collapsed');
+  }, [collapsed]);
+
   const closeSidebar = () => setIsOpen(false);
 
   const toggleSubmenu = (label) => {
+    // A submenu can't open inside the icon rail — widen the sidebar first.
+    if (collapsed) setCollapsed(false);
     setExpandedMenu((prev) => (prev === label ? null : label));
   };
 
@@ -171,7 +189,7 @@ export default function Sidebar() {
       />
 
       {/* Sidebar */}
-      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+      <aside className={`sidebar ${isOpen ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`}>
         {/* Header */}
         <div className='sidebarHeader'>
           <div className='logoWrap'>
@@ -191,6 +209,17 @@ export default function Sidebar() {
             <MdClose />
           </button>
         </div>
+
+        {/* Collapse / expand (desktop) */}
+        <button
+          type='button'
+          className='collapseToggle'
+          onClick={() => setCollapsed((prev) => !prev)}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <MdKeyboardDoubleArrowRight /> : <MdKeyboardDoubleArrowLeft />}
+        </button>
 
         {/* Navigation */}
         <nav className='nav'>
@@ -213,6 +242,7 @@ export default function Sidebar() {
                   <button
                     type='button'
                     className='navItem'
+                    title={item.label}
                     onClick={() => toggleSubmenu(item.label)}
                   >
                     <span className='icon'>{item.icon}</span>
@@ -262,6 +292,7 @@ export default function Sidebar() {
               <NavLink
                 key={item.label}
                 to={item.path}
+                title={item.label}
                 className={({ isActive }) =>
                   `navItem ${isActive ? 'active' : ''}`
                 }
