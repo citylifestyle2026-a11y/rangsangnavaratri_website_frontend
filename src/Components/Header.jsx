@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { clearAuth, getProfile } from "../redux/auth/authSlice";
 import Swal from "sweetalert2";
+import usePermissions from "../hooks/usePermissions";
 
 export default function Header({ title = "Dashboard" }) {
   const [openScanner, setOpenScanner] = useState(false);
@@ -41,18 +42,11 @@ export default function Header({ title = "Dashboard" }) {
   // see the matching comment in Sidebar.jsx. If /auth/profile ever omits
   // role/permissions for a Checker while `authUser` (from login) still has
   // them, an all-or-nothing pick would silently blank both out.
-  const role = profile?.role ?? authUser?.role;
+  const { role, can } = usePermissions();
 
-  const userPermissions = Array.isArray(profile?.permissions)
-    ? profile.permissions
-    : Array.isArray(authUser?.permissions)
-      ? authUser.permissions
-      : [];
-
-  // Admin can always scan.
-  // Checker/User needs QR Pass permission.
-  const canScanQr =
-    role === "admin" || userPermissions.includes("QR Pass");
+  // Admin can always scan. Everyone else needs the "scan qrPass"
+  // permission (the old "QR Pass" name is still understood).
+  const canScanQr = can("scan qrPass");
 
   // Checker's header is locked to the QR Scanner action only — the
   // profile image becomes display-only (no click, no navigation to

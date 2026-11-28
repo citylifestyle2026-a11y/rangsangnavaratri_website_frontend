@@ -1,0 +1,41 @@
+/* Success pop-up (SweetAlert2) used after create / update / delete on the
+   Role and Permission pages: green tick, one line of text, blue button. */
+.appSwal__popup {
+  border-radius: 8px;
+  padding: 2.2rem 1.5rem 1.8rem;
+  font-family: var(--admin-font, inherit);
+}
+
+.appSwal__text {
+  margin: 1.2rem 0 0;
+  font-size: 14px;
+  color: var(--admin-btn-muted-text, #4b5675);
+}
+
+.appSwal__text b {
+  color: var(--admin-text, #071437);
+  font-weight: 600;
+}
+
+.appSwal__confirm {
+  margin-top: 1.6rem;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--admin-link, #1b84ff);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.appSwal__confirm:hover {
+  background-color: #056ee9;
+}
+
+.appSwal__confirm:focus-visible {
+  outline: 2px solid var(--admin-link, #1b84ff);
+  outline-offset: 2px;
+}

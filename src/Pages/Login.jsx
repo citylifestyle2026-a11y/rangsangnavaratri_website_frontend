@@ -22,6 +22,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { buildAccess } from "../utilits/permissions";
 import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 
 // Decorative mandala (rangoli) drawn with plain SVG — no image files needed.
@@ -325,7 +326,9 @@ const Login = () => {
     );
 
     if (login.fulfilled.match(result)) {
-      navigate("/dashboard");
+      // Go straight to the first page this person's role can open
+      // (e.g. "booking" role -> /booking) instead of bouncing via /dashboard.
+      navigate(buildAccess(null, result.payload.user).landingPath(), { replace: true });
       return;
     }
 

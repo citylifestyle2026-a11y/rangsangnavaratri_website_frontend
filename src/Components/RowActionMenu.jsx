@@ -4,7 +4,10 @@ import { FaChevronDown } from "react-icons/fa";
 // "Action" dropdown used by the Role and Permission lists. Same look as the
 // Users list (userAction__* classes). Closes when the person clicks elsewhere
 // or presses Escape.
-export default function RowActionMenu({ onEdit, onDelete }) {
+//
+// canEdit / canDelete hide the matching item (pass the person's permission);
+// when both are false the whole menu is hidden.
+export default function RowActionMenu({ onEdit, onDelete, canEdit = true, canDelete = true }) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
@@ -28,6 +31,8 @@ export default function RowActionMenu({ onEdit, onDelete }) {
     };
   }, [open]);
 
+  if (!canEdit && !canDelete) return null;
+
   return (
     <div className="userAction__wrapper" ref={wrapperRef}>
       <button
@@ -42,26 +47,30 @@ export default function RowActionMenu({ onEdit, onDelete }) {
       </button>
 
       <div className={`userAction__menu ${open ? "userAction__menuOpen" : ""}`}>
-        <button
-          type="button"
-          className="userAction__item userAction__itemEdit"
-          onClick={() => {
-            setOpen(false);
-            onEdit();
-          }}
-        >
-          Edit
-        </button>
-        <button
-          type="button"
-          className="userAction__item userAction__itemDelete"
-          onClick={() => {
-            setOpen(false);
-            onDelete();
-          }}
-        >
-          Delete
-        </button>
+        {canEdit && (
+          <button
+            type="button"
+            className="userAction__item userAction__itemEdit"
+            onClick={() => {
+              setOpen(false);
+              onEdit();
+            }}
+          >
+            Edit
+          </button>
+        )}
+        {canDelete && (
+          <button
+            type="button"
+            className="userAction__item userAction__itemDelete"
+            onClick={() => {
+              setOpen(false);
+              onDelete();
+            }}
+          >
+            Delete
+          </button>
+        )}
       </div>
     </div>
   );

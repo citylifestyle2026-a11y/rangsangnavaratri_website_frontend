@@ -5,8 +5,12 @@ const initialState = {
   tags: [],
 
   // Totals for the summary card on top of the page. Sent by the API next
-  // to the list: { summary: { grossTotal, grossPayment } }.
-  summary: { grossTotal: 0, grossPayment: 0 },
+  // to the list: { summary: { grossTotal, grossPayment, grossPending } }
+  //   grossTotal   = sum of the entries' amounts
+  //   grossPayment = sum of the payments made (expense) / received (income)
+  //   grossPending = grossTotal - grossPayment
+  // All three follow the Tag / Search filter that is currently applied.
+  summary: { grossTotal: 0, grossPayment: 0, grossPending: 0 },
 
   total: 0,
   page: 1,
@@ -57,6 +61,7 @@ export const createLedgerSlice = (name, thunks) => {
             state.summary = {
               grossTotal: Number(action.payload.summary.grossTotal) || 0,
               grossPayment: Number(action.payload.summary.grossPayment) || 0,
+              grossPending: Number(action.payload.summary.grossPending) || 0,
             };
           }
         })
@@ -76,6 +81,8 @@ export const createLedgerSlice = (name, thunks) => {
         thunks.createEntry,
         thunks.updateEntry,
         thunks.deleteEntry,
+        thunks.addPayment,
+        thunks.deletePayment,
       ].forEach((thunk) => {
         builder
           .addCase(thunk.pending, (state) => {

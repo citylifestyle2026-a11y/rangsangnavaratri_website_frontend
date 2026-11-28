@@ -138,7 +138,7 @@
   -webkit-overflow-scrolling: touch;
   min-height: fit-content;
   height: auto;
-  padding-bottom: 72px; /* dropdown mate space */
+  padding-bottom: 0; /* Action menu is position: fixed, no extra room needed */
   box-sizing: border-box;
 }
 
@@ -734,5 +734,184 @@
   .ledgerModal__btnPrimary,
   .ledgerModal__btnClose {
     flex: 1;
+  }
+}
+
+
+/* ============================================================
+   Payments (Add Payment / View Payments, Paid / Pending / Status)
+   ============================================================ */
+
+.ledgerPage__summaryValuePending {
+  color: #b58900;
+}
+
+.ledgerPage__paidCell {
+  font-weight: 600;
+  color: #17a34a;
+  white-space: nowrap;
+}
+
+.ledgerPage__pendingCell {
+  font-weight: 600;
+  color: #b58900;
+  white-space: nowrap;
+}
+
+/* Status badge */
+.ledgerPage__status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ledgerPage__status--unpaid {
+  background-color: #ffeef3;
+  color: #c4143d;
+}
+
+.ledgerPage__status--partial {
+  background-color: #fff8dd;
+  color: #8a6d00;
+}
+
+.ledgerPage__status--paid {
+  background-color: #dfffea;
+  color: #0f7a35;
+}
+
+.ledgerAction__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ----- inside the payment modals ----- */
+.ledgerModal__entryName {
+  margin: -12px 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-text, #071437);
+}
+
+.ledgerModal__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ledgerModal__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--admin-input-bg, #f9f9f9);
+}
+
+.ledgerModal__statLabel {
+  font-size: 12px;
+  color: var(--admin-text-muted, #677083);
+}
+
+.ledgerModal__statValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--admin-text, #071437);
+  white-space: nowrap;
+}
+
+.ledgerModal__statValueAccent {
+  color: #b58900;
+}
+
+.ledgerModal__boxWide {
+  max-width: 820px;
+}
+
+.ledgerModal__tableWrap {
+  overflow-x: auto;
+  margin-bottom: 4px;
+}
+
+.ledgerModal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.ledgerModal__table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #99a1b7;
+  border-bottom: 1px solid var(--admin-border, #edeef2);
+}
+
+.ledgerModal__table td {
+  padding: 10px;
+  color: var(--admin-btn-muted-text, #4b5675);
+  border-bottom: 1px solid var(--admin-border, #edeef2);
+  vertical-align: top;
+}
+
+.ledgerModal__numCol {
+  text-align: right !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ledgerModal__noteCell {
+  max-width: 220px;
+  word-break: break-word;
+}
+
+.ledgerModal__actionCol {
+  width: 44px;
+  text-align: right;
+}
+
+.ledgerModal__tableMsg {
+  padding: 22px 10px !important;
+  text-align: center;
+  color: var(--admin-text-muted, #677083) !important;
+}
+
+.ledgerModal__tableMsgError {
+  color: var(--admin-accent-strong, #db1033) !important;
+}
+
+.ledgerModal__iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-text-muted, #677083);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ledgerModal__iconBtn:hover {
+  background-color: var(--admin-accent-soft, #ffe6eb);
+  color: var(--admin-accent-strong, #db1033);
+}
+
+.ledgerModal__iconBtn:focus-visible {
+  outline: 2px solid var(--admin-accent, #f03b5c);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .ledgerModal__stats {
+    grid-template-columns: 1fr;
   }
 }

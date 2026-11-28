@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import { createPermissionApi, updatePermissionApi } from "../services/permissionService";
 import { getApiErrorMessage } from "../utilits/apiError";
-import { showError, showSuccess } from "../utilits/toast";
+import { showError } from "../utilits/toast";
 import "../assets/CSS/CreateRoleModal.css";
 
 // Add / Edit Permission. Uses the same modal look as Add Role.
@@ -33,11 +33,13 @@ export default function CreatePermissionModal({
 
     setSaving(true);
     try {
-      const res = isEditMode
-        ? await updatePermissionApi(selectedPermission._id, { name: name.trim() })
-        : await createPermissionApi({ name: name.trim() });
-      showSuccess(res?.message || (isEditMode ? "Permission updated." : "Permission created."));
-      onSaved();
+      if (isEditMode) {
+        await updatePermissionApi(selectedPermission._id, { name: name.trim() });
+      } else {
+        await createPermissionApi({ name: name.trim() });
+      }
+      // The page shows the success pop-up
+      onSaved({ name: name.trim(), isEdit: isEditMode });
     } catch (err) {
       const message = getApiErrorMessage(err, "Failed to save permission.");
       setError(message);
@@ -91,6 +93,12 @@ export default function CreatePermissionModal({
               }}
             />
             {error && <span className="roleModalError">{error}</span>}
+            {isEditMode && selectedPermission?.isSystem && (
+              <p className="roleModalHint">
+                The app itself uses this permission. Renaming it can lock people out of
+                a screen (for example Entry Report or QR scan).
+              </p>
+            )}
           </div>
         </div>
 

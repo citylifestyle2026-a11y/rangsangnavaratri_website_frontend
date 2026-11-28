@@ -5,6 +5,8 @@ import { FaTimes } from "react-icons/fa";
 import "../assets/CSS/Ledger.css";
 import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";
+import { formatINR } from "../utilits/currency";
+import { getPaid } from "../utilits/ledgerPayments";
 
 const EMPTY_FORM = { tag: "", name: "", amount: "", description: "" };
 
@@ -73,6 +75,9 @@ export default function LedgerEntryModal({
       errors.amount = "Amount is required.";
     } else if (!(Number(formData.amount) > 0)) {
       errors.amount = "Amount must be greater than 0.";
+    } else if (isEditMode && Number(formData.amount) < getPaid(editData) - 0.001) {
+      // Money has already been paid / received against this entry
+      errors.amount = `Amount can't be less than the ${formatINR(getPaid(editData))} already paid.`;
     }
 
     setFormErrors(errors);

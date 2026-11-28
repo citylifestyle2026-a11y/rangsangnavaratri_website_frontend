@@ -21,6 +21,7 @@ import CommonPageHeader from "../Components/CommonPageHeader";
 import CommonListLayout from "../Components/CommonListLayout";
 import CommonLoader from "../Components/CommonLoader";
 import CommonEmptyState from "../Components/CommonEmptyState";
+import usePermissions from "../hooks/usePermissions";
 
 // Formats a createdAt value as "DD-MM-YYYY, <local time>" for the "Created
 // By" column. Returns "-" for missing/invalid values so nothing renders as
@@ -64,6 +65,12 @@ const defaultFilters = {
 
 const Booking = () => {
   const dispatch = useDispatch();
+  // What this person's role allows on this page (Admin: everything).
+  // Resend Ticket counts as "update booking".
+  const { can } = usePermissions();
+  const canCreate = can("create booking");
+  const canUpdate = can("update booking");
+  const canDelete = can("delete booking");
   const {
     bookings,
     listLoading,
@@ -395,22 +402,24 @@ const Booking = () => {
           </div>
         }
         actions={
-          <div className="bookingPage-headerActions">
-            <button
-              type="button"
-              className="bookingPage-importBtn"
-              onClick={() => setIsImportModalOpen(true)}
-            >
-              Import CSV
-            </button>
-            <button
-              type="button"
-              className="bookingPage-createBtn"
-              onClick={() => setIsCreateModalOpen(true)}
-            >
-              <span className="bookingPage-createBtnIcon">+</span> Create Booking
-            </button>
-          </div>
+          canCreate ? (
+            <div className="bookingPage-headerActions">
+              <button
+                type="button"
+                className="bookingPage-importBtn"
+                onClick={() => setIsImportModalOpen(true)}
+              >
+                Import CSV
+              </button>
+              <button
+                type="button"
+                className="bookingPage-createBtn"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
+                <span className="bookingPage-createBtnIcon">+</span> Create Booking
+              </button>
+            </div>
+          ) : null
         }
       />
       {/* booking filter */}
@@ -738,32 +747,36 @@ const Booking = () => {
                                     Register Users
                                   </button>
 
-                                  <button
-                                    type="button"
-                                    className="bookingPage-actionMenuItem"
-                                    onClick={() => {
-                                      closeActionMenu();
-                                      setResendTarget(row._id);
-                                    }}
-                                  >
-                                    Resend Ticket
-                                  </button>
+                                  {canUpdate && (
+                                    <button
+                                      type="button"
+                                      className="bookingPage-actionMenuItem"
+                                      onClick={() => {
+                                        closeActionMenu();
+                                        setResendTarget(row._id);
+                                      }}
+                                    >
+                                      Resend Ticket
+                                    </button>
+                                  )}
 
-                                  <button
-                                    type="button"
-                                    className="bookingPage-actionMenuItem"
-                                    onClick={() => {
-                                      closeActionMenu();
-                                      setDeleteTarget({
-                                        id: row._id,
-                                        name: row.name,
-                                        mobileNumber: row.mobileNumber,
-                                        bookingNumber: row.bookingNumber,
-                                      });
-                                    }}
-                                  >
-                                    Delete Booking
-                                  </button>
+                                  {canDelete && (
+                                    <button
+                                      type="button"
+                                      className="bookingPage-actionMenuItem"
+                                      onClick={() => {
+                                        closeActionMenu();
+                                        setDeleteTarget({
+                                          id: row._id,
+                                          name: row.name,
+                                          mobileNumber: row.mobileNumber,
+                                          bookingNumber: row.bookingNumber,
+                                        });
+                                      }}
+                                    >
+                                      Delete Booking
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </div>

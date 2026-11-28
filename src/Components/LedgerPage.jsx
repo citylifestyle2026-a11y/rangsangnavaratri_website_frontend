@@ -21,10 +21,13 @@ import LedgerTagModal from "./LedgerTagModal";
 import LedgerEntryModal, {
   getEntryTagName,
 } from "./LedgerEntryModal";
+import LedgerPaymentModal from "./LedgerPaymentModal";
+import LedgerPaymentsModal from "./LedgerPaymentsModal";
 
 import { formatDate } from "../utilits/DateFormat";
 import { formatINR } from "../utilits/currency";
 import { showError, showSuccess } from "../utilits/toast";
+import { getPaid, getPending, getStatus } from "../utilits/ledgerPayments";
 import "../assets/CSS/Ledger.css";
 
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
@@ -47,7 +50,8 @@ const SORTABLE_COLUMNS = ["name", "amount", "createdAt"];
  *   title: "Expenses",                // page title + breadcrumb
  *   label: "Expense",                 // singular, used in modals/toasts
  *   addButtonLabel: "Add Expenses",
- *   summaryLabels: { total: "...", payment: "..." },
+ *   summaryLabels: { total: "...", payment: "...", pending: "..." },
+ *   paymentLabels: { add, view, paidColumn, pendingColumn, single, status },
  *   thunks, clearAction,              // from redux/<module>/
  * }
  * ------------------------------------------------------------------
@@ -78,6 +82,10 @@ export default function LedgerPage({ module }) {
   const [selectedEntry, setSelectedEntry] = useState(null);
 
   const [deleteEntry, setDeleteEntry] = useState(null);
+
+  // Add payment / view payments of one entry
+  const [paymentEntry, setPaymentEntry] = useState(null);
+  const [paymentsEntry, setPaymentsEntry] = useState(null);
 
   const effectiveLimit = limit || rowsPerPage;
   const startIndex = total === 0 ? 0 : (currentPage - 1) * effectiveLimit;
@@ -141,9 +149,36 @@ export default function LedgerPage({ module }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleToggleActionMenu = useCallback((id) => {
+  // The dropdown is drawn with position: fixed (placed from the button's
+  // position on screen) so the table's scroll area can never clip it or
+  // grow a scrollbar because of it. It opens upward near the bottom edge.
+  const [actionMenuPos, setActionMenuPos] = useState(null);
+
+  const handleToggleActionMenu = useCallback((id, event) => {
+    const rect = event?.currentTarget?.getBoundingClientRect();
+    if (rect) {
+      const MENU_HEIGHT = 190;
+      setActionMenuPos({
+        top: rect.bottom + 6,
+        bottom: window.innerHeight - rect.top + 6,
+        right: Math.max(8, window.innerWidth - rect.right),
+        openUp: window.innerHeight - rect.bottom < MENU_HEIGHT,
+      });
+    }
     setOpenActionMenuId((prev) => (prev === id ? null : id));
   }, []);
+
+  // A fixed menu would stay behind when the page or table scrolls.
+  useEffect(() => {
+    if (openActionMenuId === null) return undefined;
+    const close = () => setOpenActionMenuId(null);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [openActionMenuId]);
 
   const handleSort = useCallback((field) => {
     setSortBy((prevField) => {
@@ -177,6 +212,16 @@ export default function LedgerPage({ module }) {
     setSelectedEntry(null);
     setFormModalMode("create");
   };
+
+  const handleAddPaymentClick = useCallback((entry) => {
+    setOpenActionMenuId(null);
+    setPaymentEntry(entry);
+  }, []);
+
+  const handleViewPaymentsClick = useCallback((entry) => {
+    setOpenActionMenuId(null);
+    setPaymentsEntry(entry);
+  }, []);
 
   const handleDeleteClick = useCallback((entry) => {
     setOpenActionMenuId(null);
@@ -272,6 +317,24 @@ export default function LedgerPage({ module }) {
         cellClassName: "ledgerPage__amountCell",
         render: (entry) => formatINR(entry.amount),
       }),
+      col("paid", module.paymentLabels.paidColumn, {
+        cellClassName: "ledgerPage__paidCell",
+        render: (entry) => formatINR(getPaid(entry)),
+      }),
+      col("pending", module.paymentLabels.pendingColumn, {
+        cellClassName: "ledgerPage__pendingCell",
+        render: (entry) => formatINR(getPending(entry)),
+      }),
+      col("status", "Status", {
+        render: (entry) => {
+          const status = getStatus(entry);
+          return (
+            <span className={`ledgerPage__status ledgerPage__status--${status}`}>
+              {module.paymentLabels.status[status]}
+            </span>
+          );
+        },
+      }),
       col("description", "Description", {
         cellClassName: "ledgerPage__descriptionCell",
         render: (entry) => entry.description || "-",
@@ -289,7 +352,7 @@ export default function LedgerPage({ module }) {
             <button
               type="button"
               className="ledgerAction__button"
-              onClick={() => handleToggleActionMenu(entry._id)}
+              onClick={(event) => handleToggleActionMenu(entry._id, event)}
             >
               Action
               <FaChevronDown className="ledgerAction__icon" />
@@ -299,6 +362,17 @@ export default function LedgerPage({ module }) {
               className={`ledgerAction__menu ${
                 openActionMenuId === entry._id ? "ledgerAction__menuOpen" : ""
               }`}
+              style={
+                openActionMenuId === entry._id && actionMenuPos
+                  ? {
+                      position: "fixed",
+                      right: actionMenuPos.right,
+                      left: "auto",
+                      top: actionMenuPos.openUp ? "auto" : actionMenuPos.top,
+                      bottom: actionMenuPos.openUp ? actionMenuPos.bottom : "auto",
+                    }
+                  : undefined
+              }
             >
               <button
                 type="button"
@@ -306,6 +380,26 @@ export default function LedgerPage({ module }) {
                 onClick={() => handleEditClick(entry)}
               >
                 Edit
+              </button>
+              <button
+                type="button"
+                className="ledgerAction__item"
+                onClick={() => handleAddPaymentClick(entry)}
+                disabled={getStatus(entry) === "paid"}
+                title={
+                  getStatus(entry) === "paid"
+                    ? "Nothing pending on this entry"
+                    : undefined
+                }
+              >
+                {module.paymentLabels.add}
+              </button>
+              <button
+                type="button"
+                className="ledgerAction__item"
+                onClick={() => handleViewPaymentsClick(entry)}
+              >
+                {module.paymentLabels.view}
               </button>
               <button
                 type="button"
@@ -322,9 +416,13 @@ export default function LedgerPage({ module }) {
   }, [
     renderSortableHeader,
     openActionMenuId,
+    actionMenuPos,
     handleToggleActionMenu,
     handleEditClick,
     handleDeleteClick,
+    handleAddPaymentClick,
+    handleViewPaymentsClick,
+    module,
   ]);
 
   const tagOptions = useMemo(
@@ -370,6 +468,28 @@ export default function LedgerPage({ module }) {
                 isEditMode={formModalMode === "edit"}
                 editData={selectedEntry}
                 onSaved={fetchEntries}
+              />
+            )}
+
+          {paymentEntry &&
+            escapeWrap(
+              () => setPaymentEntry(null),
+              <LedgerPaymentModal
+                module={module}
+                entry={paymentEntry}
+                onClose={() => setPaymentEntry(null)}
+                onSaved={fetchEntries}
+              />
+            )}
+
+          {paymentsEntry &&
+            escapeWrap(
+              () => setPaymentsEntry(null),
+              <LedgerPaymentsModal
+                module={module}
+                entry={paymentsEntry}
+                onClose={() => setPaymentsEntry(null)}
+                onChanged={fetchEntries}
               />
             )}
 
@@ -434,6 +554,12 @@ export default function LedgerPage({ module }) {
           {module.summaryLabels.payment}:{" "}
           <span className="ledgerPage__summaryValue ledgerPage__summaryValueAccent">
             {formatINR(summary.grossPayment)}
+          </span>
+        </p>
+        <p className="ledgerPage__summaryLine">
+          {module.summaryLabels.pending}:{" "}
+          <span className="ledgerPage__summaryValue ledgerPage__summaryValuePending">
+            {formatINR(summary.grossPending)}
           </span>
         </p>
       </div>

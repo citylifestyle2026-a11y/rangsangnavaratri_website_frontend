@@ -121,3 +121,15 @@
 .roleDeleteOverlay {
   background: rgba(0, 0, 0, 0.4);
 }
+
+/* extra warning line, e.g. when a permission the app itself uses is deleted */
+.roleDeleteWarning {
+  margin: 14px 0 20px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 6px;
+  background: var(--admin-accent-soft, #ffe6eb);
+  color: var(--admin-accent-dark, #8e0b22);
+  font-size: 13px;
+  line-height: 1.45;
+}

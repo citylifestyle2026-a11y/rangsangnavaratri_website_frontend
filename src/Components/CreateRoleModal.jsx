@@ -3,7 +3,7 @@ import { FaTimes } from "react-icons/fa";
 import { getPermissionsApi } from "../services/permissionService";
 import { createRoleApi, updateRoleApi } from "../services/roleService";
 import { getApiErrorMessage } from "../utilits/apiError";
-import { showError, showSuccess } from "../utilits/toast";
+import { showError } from "../utilits/toast";
 import "../assets/CSS/CreateRoleModal.css";
 
 // Add / Edit Role. The permission list comes from the Permissions page data,
@@ -76,11 +76,13 @@ export default function CreateRoleModal({
     setSaving(true);
     try {
       const payload = { name: name.trim(), permissions: selectedIds };
-      const res = isEditMode
-        ? await updateRoleApi(selectedRole._id, payload)
-        : await createRoleApi(payload);
-      showSuccess(res?.message || (isEditMode ? "Role updated." : "Role created."));
-      onSaved();
+      if (isEditMode) {
+        await updateRoleApi(selectedRole._id, payload);
+      } else {
+        await createRoleApi(payload);
+      }
+      // The page shows the success pop-up
+      onSaved({ name: payload.name, isEdit: isEditMode });
     } catch (err) {
       const message = getApiErrorMessage(err, "Failed to save role.");
       setErrors((prev) => ({ ...prev, name: message }));

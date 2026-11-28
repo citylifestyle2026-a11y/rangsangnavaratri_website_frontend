@@ -10,13 +10,15 @@ import CommonPagination from "../Components/CommonPagination";
 import RowActionMenu from "../Components/RowActionMenu";
 import CreatePermissionModal from "../Components/CreatePermissionModal";
 import DeletePermissionModal from "../Components/DeletePermissionModal";
+import usePermissions from "../hooks/usePermissions";
 import {
   getPermissionsApi,
   deletePermissionApi,
   deletePermissionsApi,
 } from "../services/permissionService";
 import { getApiErrorMessage } from "../utilits/apiError";
-import { showError, showSuccess } from "../utilits/toast";
+import { showError } from "../utilits/toast";
+import { showSuccessDialog } from "../utilits/alerts";
 import { formatDateTime } from "../utilits/DateFormat";
 import "../assets/CSS/User.css";
 import "../assets/CSS/ManagePages.css";
@@ -27,6 +29,12 @@ const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50, 100].map((n) => ({
 }));
 
 export default function Permission() {
+  // What this person's role allows on this page (Admin: everything).
+  const { can } = usePermissions();
+  const canCreate = can("create permission");
+  const canUpdate = can("update permission");
+  const canDelete = can("delete permission");
+
   // ---------- list state ----------
   const [permissions, setPermissions] = useState([]);
   const [total, setTotal] = useState(0);
@@ -98,10 +106,16 @@ export default function Permission() {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
     try {
-      const res = deleteTarget.bulk
-        ? await deletePermissionsApi(selectedIds)
-        : await deletePermissionApi(deleteTarget._id);
-      showSuccess(res?.message || "Deleted successfully.");
+      const label = deleteTarget.bulk
+        ? `${selectedIds.length} permission${selectedIds.length > 1 ? "s" : ""}`
+        : deleteTarget.name;
+
+      if (deleteTarget.bulk) {
+        await deletePermissionsApi(selectedIds);
+      } else {
+        await deletePermissionApi(deleteTarget._id);
+      }
+      showSuccessDialog(label, "deleted successfully.");
       setDeleteTarget(null);
       setSelectedIds([]);
       // If the last row of a later page was removed, step back one page
@@ -160,14 +174,17 @@ export default function Permission() {
         cellClassName: "manage__actionCell",
         render: (permission) => (
           <RowActionMenu
+            canEdit={canUpdate}
+            canDelete={canDelete}
             onEdit={() => setFormModal({ permission })}
             onDelete={() => setDeleteTarget(permission)}
           />
         ),
       },
-    ],
+    ]
+      .filter((col) => (col.key !== "select" || canDelete) && (col.key !== "action" || canUpdate || canDelete)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [permissions, selectedIds, allOnPageSelected]
+    [permissions, selectedIds, allOnPageSelected, canUpdate, canDelete]
   );
 
   const rangeStart = total === 0 ? 0 : (activePage - 1) * rowsPerPage + 1;
@@ -186,9 +203,10 @@ export default function Permission() {
               selectedPermission={formModal.permission}
               isEditMode={Boolean(formModal.permission)}
               onClose={() => setFormModal(null)}
-              onSaved={() => {
+              onSaved={({ name, isEdit }) => {
                 setFormModal(null);
                 loadPermissions();
+                showSuccessDialog(name, isEdit ? "updated successfully." : "created successfully.");
               }}
             />
           )}
@@ -199,6 +217,13 @@ export default function Permission() {
                 deleteTarget.bulk
                   ? `${selectedIds.length} selected permission${selectedIds.length > 1 ? "s" : ""}`
                   : deleteTarget.name
+              }
+              warning={
+                (deleteTarget.bulk
+                  ? permissions.some((p) => selectedIds.includes(p._id) && p.isSystem)
+                  : deleteTarget.isSystem)
+                  ? "The app itself uses this permission. Deleting it can lock people out of a screen (for example Entry Report or QR scan). Run npm run seed:rbac to bring it back."
+                  : ""
               }
               deleting={deleting}
               onClose={() => setDeleteTarget(null)}
@@ -223,7 +248,7 @@ export default function Permission() {
           </div>
         }
         actions={
-          selectedIds.length > 0 ? (
+          selectedIds.length > 0 && canDelete ? (
             <button
               type="button"
               className="userPage__createButton"
@@ -231,7 +256,7 @@ export default function Permission() {
             >
               Delete Selected
             </button>
-          ) : (
+          ) : canCreate ? (
             <button
               type="button"
               className="userPage__createButton"
@@ -240,7 +265,7 @@ export default function Permission() {
               <FaPlus />
               Create Permission
             </button>
-          )
+          ) : null
         }
       />
 

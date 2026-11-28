@@ -11,6 +11,12 @@ import api from "../api/axios";
 //   GET    {base}/get-all            ?page&limit&search&tag&sortBy&sortOrder
 //   PUT    {base}/:id/update
 //   DELETE {base}/:id/delete
+//
+// Payments of one entry (an Expense entry is PAID in installments, an Income
+// entry is RECEIVED in installments):
+//   POST   {base}/:id/payments/create               { amount, paymentDate, mode, note }
+//   GET    {base}/:id/payments/get-all              -> { data:[payment], entry:{...} }
+//   DELETE {base}/:id/payments/:paymentId/delete
 export const createLedgerService = (base) => ({
   createTag: async (data) => {
     const response = await api.post(`${base}/tags/create`, data);
@@ -39,6 +45,21 @@ export const createLedgerService = (base) => ({
 
   deleteEntry: async (id) => {
     const response = await api.delete(`${base}/${id}/delete`);
+    return response.data;
+  },
+
+  addPayment: async (id, data) => {
+    const response = await api.post(`${base}/${id}/payments/create`, data);
+    return response.data;
+  },
+
+  getPayments: async (id) => {
+    const response = await api.get(`${base}/${id}/payments/get-all`);
+    return response.data;
+  },
+
+  deletePayment: async (id, paymentId) => {
+    const response = await api.delete(`${base}/${id}/payments/${paymentId}/delete`);
     return response.data;
   },
 });

@@ -11,9 +11,11 @@ import RowActionMenu from "../Components/RowActionMenu";
 import CreateRoleModal from "../Components/CreateRoleModal";
 import PermissionModal from "../Components/PermissionModal";
 import DeleteRoleModal from "../Components/DeleteRoleModal";
+import usePermissions from "../hooks/usePermissions";
 import { getRolesApi, deleteRoleApi, deleteRolesApi } from "../services/roleService";
 import { getApiErrorMessage } from "../utilits/apiError";
-import { showError, showSuccess } from "../utilits/toast";
+import { showError } from "../utilits/toast";
+import { showSuccessDialog } from "../utilits/alerts";
 import { formatDateTime } from "../utilits/DateFormat";
 import "../assets/CSS/User.css";
 import "../assets/CSS/ManagePages.css";
@@ -24,6 +26,12 @@ const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50, 100].map((n) => ({
 }));
 
 export default function Role() {
+  // What this person's role allows on this page (Admin: everything).
+  const { can } = usePermissions();
+  const canCreate = can("create role");
+  const canUpdate = can("update role");
+  const canDelete = can("delete role");
+
   // ---------- list state ----------
   const [roles, setRoles] = useState([]);
   const [totalPermissions, setTotalPermissions] = useState(0);
@@ -98,10 +106,16 @@ export default function Role() {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
     try {
-      const res = deleteTarget.bulk
-        ? await deleteRolesApi(selectedIds)
-        : await deleteRoleApi(deleteTarget._id);
-      showSuccess(res?.message || "Deleted successfully.");
+      const label = deleteTarget.bulk
+        ? `${selectedIds.length} role${selectedIds.length > 1 ? "s" : ""}`
+        : deleteTarget.name;
+
+      if (deleteTarget.bulk) {
+        await deleteRolesApi(selectedIds);
+      } else {
+        await deleteRoleApi(deleteTarget._id);
+      }
+      showSuccessDialog(label, "deleted successfully.");
       setDeleteTarget(null);
       setSelectedIds([]);
       // If the last row of a later page was removed, step back one page
@@ -115,6 +129,21 @@ export default function Role() {
     } finally {
       setDeleting(false);
     }
+  };
+
+  // Shown in the delete dialog when people still hold the role being deleted
+  const deleteWarning = () => {
+    if (!deleteTarget) return "";
+
+    const count = deleteTarget.bulk
+      ? roles
+          .filter((r) => selectedIds.includes(r._id))
+          .reduce((sum, r) => sum + (r.userCount || 0), 0)
+      : deleteTarget.userCount || 0;
+
+    if (count === 0) return "";
+
+    return `${count} user${count > 1 ? "s have" : " has"} this role. They keep their account but lose its access until you give them another role.`;
   };
 
   const permissionLabel = (role) => {
@@ -180,14 +209,19 @@ export default function Role() {
         cellClassName: "manage__actionCell",
         render: (role) => (
           <RowActionMenu
+            canEdit={canUpdate}
+            canDelete={canDelete}
             onEdit={() => setFormModal({ role })}
             onDelete={() => setDeleteTarget(role)}
           />
         ),
       },
-    ],
+    ]
+      // Hide the checkbox column without "delete role", and the Action
+      // column when there is nothing to do in it.
+      .filter((col) => (col.key !== "select" || canDelete) && (col.key !== "action" || canUpdate || canDelete)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [roles, selectedIds, allOnPageSelected, totalPermissions]
+    [roles, selectedIds, allOnPageSelected, totalPermissions, canUpdate, canDelete]
   );
 
   const rangeStart = total === 0 ? 0 : (activePage - 1) * rowsPerPage + 1;
@@ -206,9 +240,10 @@ export default function Role() {
               selectedRole={formModal.role}
               isEditMode={Boolean(formModal.role)}
               onClose={() => setFormModal(null)}
-              onSaved={() => {
+              onSaved={({ name, isEdit }) => {
                 setFormModal(null);
                 loadRoles();
+                showSuccessDialog(name, isEdit ? "updated successfully." : "created successfully.");
               }}
             />
           )}
@@ -228,6 +263,7 @@ export default function Role() {
                   ? `${selectedIds.length} selected role${selectedIds.length > 1 ? "s" : ""}`
                   : deleteTarget.name
               }
+              warning={deleteWarning()}
               deleting={deleting}
               onClose={() => setDeleteTarget(null)}
               onConfirm={handleDeleteConfirm}
@@ -251,7 +287,7 @@ export default function Role() {
           </div>
         }
         actions={
-          selectedIds.length > 0 ? (
+          selectedIds.length > 0 && canDelete ? (
             <button
               type="button"
               className="userPage__createButton"
@@ -259,7 +295,7 @@ export default function Role() {
             >
               Delete Selected
             </button>
-          ) : (
+          ) : canCreate ? (
             <button
               type="button"
               className="userPage__createButton"
@@ -268,7 +304,7 @@ export default function Role() {
               <FaPlus />
               Create Role
             </button>
-          )
+          ) : null
         }
       />
 

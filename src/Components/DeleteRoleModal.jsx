@@ -6,6 +6,7 @@ import "../assets/CSS/DeleteRoleModal.css";
 export default function DeleteRoleModal({
   roleName,
   title = "Delete Role",
+  warning = "",
   deleting = false,
   onClose,
   onConfirm,
@@ -31,6 +32,7 @@ export default function DeleteRoleModal({
         <p className="roleDeleteMessage">
           Are you sure want to delete <span className="roleDeleteHighlight">{roleName}</span>?
         </p>
+        {warning && <p className="roleDeleteWarning">{warning}</p>}
 
         <div className="roleDeleteFooter">
           <button type="button" className="roleDeleteCloseBtn" onClick={onClose}>

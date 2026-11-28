@@ -17,6 +17,7 @@ import { showError, showSuccess } from "../utilits/toast";
 import { clearUserState } from "../redux/user/userSlice";
 import { Link } from "react-router-dom";
 import { getErrorText } from "../utilits/apiError";
+import usePermissions from "../hooks/usePermissions";
 const LOGO_AVATAR = "https://ui-avatars.com/api/?name=SA&background=17a2b8&color=fff&bold=true";
 
 // Options for the "rows per page" select. Lives in the page (not inside
@@ -28,6 +29,11 @@ const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
 
 export default function User() {
   const dispatch = useDispatch();
+  // What this person's role allows on this page (Admin: everything).
+  const { can } = usePermissions();
+  const canCreate = can("create user");
+  const canUpdate = can("update user");
+  const canDelete = can("delete user");
   const [activePage, setActivePage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const { users, loading, error, pagination } = useSelector(
@@ -272,26 +278,31 @@ export default function User() {
             className={`userAction__menu ${openActionMenuId === user._id ? "userAction__menuOpen" : ""
               }`}
           >
-            <button
-              type="button"
-              className="userAction__item userAction__itemEdit"
-              onClick={() => handleEditClick(user)}
-            >
-              Edit
-            </button>
+            {canUpdate && (
+              <button
+                type="button"
+                className="userAction__item userAction__itemEdit"
+                onClick={() => handleEditClick(user)}
+              >
+                Edit
+              </button>
+            )}
 
-            <button
-              type="button"
-              className="userAction__item userAction__itemDelete"
-              onClick={() => handleDeleteClick(user)}
-            >
-              Delete
-            </button>
+            {canDelete && (
+              <button
+                type="button"
+                className="userAction__item userAction__itemDelete"
+                onClick={() => handleDeleteClick(user)}
+              >
+                Delete
+              </button>
+            )}
           </div>
         </div>
       ),
     },
-  ], [openActionMenuId, handleToggleActionMenu, handleEditClick, handleDeleteClick]);
+  ].filter((col) => col.key !== "action" || canUpdate || canDelete), // no Edit/Delete rights -> no Action column
+  [openActionMenuId, handleToggleActionMenu, handleEditClick, handleDeleteClick, canUpdate, canDelete]);
 
   return (
     <CommonListLayout
@@ -355,14 +366,16 @@ export default function User() {
           </div>
         }
         actions={
-          <button
-            type="button"
-            className="userPage__createButton"
-            onClick={handleCreateClick}
-          >
-            <FaPlus />
-            Create User
-          </button>
+          canCreate ? (
+            <button
+              type="button"
+              className="userPage__createButton"
+              onClick={handleCreateClick}
+            >
+              <FaPlus />
+              Create User
+            </button>
+          ) : null
         }
       />
 

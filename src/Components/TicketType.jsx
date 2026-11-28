@@ -10,6 +10,7 @@ import CreateTicketTypeModal from "./CreateTicketTypeModal";
 import { FaChevronLeft, FaChevronRight, FaChevronDown, FaSearch, FaSort } from "react-icons/fa";
 import Swal from "sweetalert2";
 import { clearTicketTypeState } from "../redux/ticketType/ticketTypeSlice";
+import usePermissions from "../hooks/usePermissions";
 
 // Shown in place of the table rows when there is no ticket type data to
 // display (rows.length === 0) — see the "No ticket types found" branch
@@ -27,6 +28,11 @@ const TicketTypeEmptyIcon = () => (
 
 const TicketType = () => {
   const dispatch = useDispatch();
+  // What this person's role allows on this page (Admin: everything).
+  const { can } = usePermissions();
+  const canCreate = can("create ticketType");
+  const canUpdate = can("update ticketType");
+  const canDelete = can("delete ticketType");
   const { eventId } = useParams();
   const location = useLocation();
 
@@ -211,14 +217,16 @@ const TicketType = () => {
               </div>
             </div>
 
-            <button
-              type="button"
-              className="ticketType__createBtn"
-              onClick={openCreateModal}
-            >
-              <span className="ticketType__createBtnIcon">+</span>
-              Create Ticket Type
-            </button>
+            {canCreate && (
+              <button
+                type="button"
+                className="ticketType__createBtn"
+                onClick={openCreateModal}
+              >
+                <span className="ticketType__createBtnIcon">+</span>
+                Create Ticket Type
+              </button>
+            )}
           </div>
 
           <Link to="/event" className="ticketType__backLink">
@@ -338,20 +346,24 @@ const TicketType = () => {
 
                           {openActionId === ticket._id && (
                             <div className="ticketType__actionMenu">
-                              <button
-                                type="button"
-                                className="ticketType__actionMenuItem"
-                                onClick={() => openEditModal(ticket)}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="ticketType__actionMenuItem ticketType__actionMenuItemDelete"
-                                onClick={() => handleDelete(ticket)}
-                              >
-                                Delete
-                              </button>
+                              {canUpdate && (
+                                <button
+                                  type="button"
+                                  className="ticketType__actionMenuItem"
+                                  onClick={() => openEditModal(ticket)}
+                                >
+                                  Edit
+                                </button>
+                              )}
+                              {canDelete && (
+                                <button
+                                  type="button"
+                                  className="ticketType__actionMenuItem ticketType__actionMenuItemDelete"
+                                  onClick={() => handleDelete(ticket)}
+                                >
+                                  Delete
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>

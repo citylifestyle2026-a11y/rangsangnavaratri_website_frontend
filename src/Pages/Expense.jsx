@@ -12,6 +12,16 @@ const EXPENSE_MODULE = {
   summaryLabels: {
     total: "Gross Total Expense",
     payment: "Gross Total Expense Payment",
+    pending: "Gross Pending Expense",
+  },
+  // Wording of the payment feature (an expense is PAID in installments)
+  paymentLabels: {
+    add: "Add Payment",
+    view: "View Payments",
+    paidColumn: "Paid",
+    pendingColumn: "Pending",
+    single: "Payment",
+    status: { unpaid: "Unpaid", partial: "Partly Paid", paid: "Paid" },
   },
   thunks: expenseThunks,
   clearAction: clearExpenseState,

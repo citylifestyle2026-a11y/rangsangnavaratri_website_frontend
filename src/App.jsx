@@ -31,6 +31,8 @@ import Admin from "./Pages/Admin";
 import Expense from "./Pages/Expense";
 import Income from "./Pages/Income";
 import TopProgressLoader from "./Components/TopProgressLoader";
+import NoAccess from "./Pages/NoAccess";
+import { ACCESS, NO_ACCESS_PATH } from "./utilits/permissions";
 
 // Every page of the app now belongs to the same (private) product, so the
 // favicon / tab title are set once instead of per route.
@@ -88,29 +90,65 @@ function App() {
           {/* Public ticket-registration link opened from WhatsApp. */}
           <Route path="/r/:token" element={<PublicRegisterUser />} />
 
+          {/* Any logged-in person. */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<Profile />} />
+            <Route path={NO_ACCESS_PATH} element={<NoAccess />} />
+          </Route>
+
+          {/* Every page below is only reachable with the matching
+              permission from the person's Role (see ACCESS in
+              utilits/permissions.js). Admin always has access. */}
+          <Route element={<ProtectedRoute {...ACCESS.dashboard} />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.user} />}>
             <Route path="/user" element={<User />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.role} />}>
+            <Route path="/role" element={<Role />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.permission} />}>
+            <Route path="/permission" element={<Permission />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.event} />}>
             <Route path="/event" element={<Event />} />
-            <Route path="/create-event" element={<CreateEvent />} />
             <Route path="/view-event/:id" element={<ViewEvent />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.eventForm} />}>
+            <Route path="/create-event" element={<CreateEvent />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.ticketType} />}>
             <Route path="/ticket-type/:eventId" element={<TicketType />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.booking} />}>
             <Route path="/booking" element={<Booking />} />
             <Route path="/view-booking/:id" element={<ViewBooking />} />
             <Route path="/register-users/:id" element={<RegisterUsers />} />
-            <Route path="/profile" element={<Profile />} />
           </Route>
 
-          <Route element={<ProtectedRoute adminOnly />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute {...ACCESS.entryReport} />}>
+            <Route path="/entry-report" element={<EntryReport />} />
+          </Route>
+
+          {/* No matching permission exists for these -> Admin only. */}
+          <Route element={<ProtectedRoute {...ACCESS.admin} />}>
             <Route path="/admin" element={<Admin />} />
-            <Route path="/role" element={<Role />} />
-            <Route path="/permission" element={<Permission />} />
-            <Route path="/expense" element={<Expense />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.income} />}>
             <Route path="/income" element={<Income />} />
           </Route>
 
-          <Route element={<ProtectedRoute permission="Entry Report" />}>
-            <Route path="/entry-report" element={<EntryReport />} />
+          <Route element={<ProtectedRoute {...ACCESS.expense} />}>
+            <Route path="/expense" element={<Expense />} />
           </Route>
 
           {/* Any removed / unknown address (old marketing pages, typos)

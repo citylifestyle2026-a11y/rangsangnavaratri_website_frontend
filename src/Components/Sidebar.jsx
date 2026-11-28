@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 
 import {
   MdDashboard,
@@ -21,97 +20,81 @@ import { FaFlag } from 'react-icons/fa6';
 
 import '../assets/CSS/Sidebar.css';
 import eventLogo from '../assets/images/logo/shubh-avsar-logo.png';
+import usePermissions from '../hooks/usePermissions';
+import { ACCESS } from '../utilits/permissions';
 
+// Every item (and every submenu link) says what it needs through `access`
+// (see ACCESS in utilits/permissions.js — the same rules the routes use).
+// A menu item is only shown when the person has that access; a submenu
+// parent is only shown when at least one of its links is.
 const menuItems = [
   {
     label: 'Dashboard',
     icon: <MdDashboard />,
     path: '/dashboard',
+    access: ACCESS.dashboard,
   },
   {
     label: 'User Management',
     icon: <FaUsers />,
     submenu: [
-      { label: 'Users', path: '/user' },
-      { label: 'Roles', path: '/role' },
-      { label: 'Permissions', path: '/permission' },
-      { label: 'Admins', path: '/admin' },
+      { label: 'Users', path: '/user', access: ACCESS.user },
+      { label: 'Roles', path: '/role', access: ACCESS.role },
+      { label: 'Permissions', path: '/permission', access: ACCESS.permission },
+      { label: 'Admins', path: '/admin', access: ACCESS.admin },
     ],
   },
   {
     label: 'Add Event',
     icon: <BsCalendarEventFill />,
     path: '/event',
+    access: ACCESS.event,
   },
   {
     label: 'Booking',
     icon: <BsFillTicketFill />,
     path: '/booking',
+    access: ACCESS.booking,
   },
   {
     label: 'Incomes',
     icon: <FaPiggyBank />,
     path: '/income',
+    access: ACCESS.income,
   },
   {
     label: 'Expenses',
     icon: <FaRupeeSign />,
     path: '/expense',
+    access: ACCESS.expense,
   },
   {
-    // Label stays 'Entry Report' — the permission checks below match on it.
     label: 'Entry Report',
     icon: <FaFlag />,
     path: '/entry-report',
+    access: ACCESS.entryReport,
   },
 ];
 
 export default function Sidebar() {
   const location = useLocation();
 
-  // Current user/role/permissions — prefer the live profile (from
-  // getProfile()), fall back to the user cached at login (available
-  // immediately on refresh, before getProfile() resolves).
-  //
-  // IMPORTANT: role/permissions are resolved field-by-field, not by
-  // picking `profile` OR `authUser` wholesale. `/auth/profile` serves
-  // Admin and Checker/User from two different backend models — if that
-  // response ever omits or differently-shapes `role`/`permissions` for
-  // one of them, an all-or-nothing `profile || authUser` would silently
-  // lose a value that `authUser` (set correctly at login) still has,
-  // e.g. right after getProfile() resolves. Falling back per-field means
-  // a gap in one response can't blank out a value the other already has.
-  const profile = useSelector((state) => state.auth.profile);
-  const authUser = useSelector((state) => state.auth.user);
-  const currentUser = profile || authUser;
-  const role = profile?.role ?? authUser?.role;
-  const userPermissions = Array.isArray(profile?.permissions)
-    ? profile.permissions
-    : Array.isArray(authUser?.permissions)
-    ? authUser.permissions
-    : [];
+  // What the logged-in person may open. Comes from their Role's
+  // permissions (live profile first, login cache as fallback); Admin sees
+  // everything. See hooks/usePermissions.js.
+  const { allows } = usePermissions();
 
-  const hasPermission = (permission) =>
-    role === 'admin' || userPermissions.includes(permission);
-
-  // Checker is locked to Entry Report ONLY — Dashboard, Event, Booking,
-  // User Management (Users/Roles), and any future module are all hidden
-  // for this role, regardless of what's added to `menuItems` later.
-  const isChecker = role === 'checker';
-
-  // Admin (the only remaining role besides Checker) keeps the existing
-  // behavior unchanged, including the Entry Report permission gate below.
-  const visibleMenuItems = menuItems.filter((item) => {
-    if (isChecker) {
-      return item.label === 'Entry Report' && hasPermission('Entry Report');
-    }
-
-    if (item.label === 'Entry Report') {
-      return hasPermission('Entry Report');
-    }
-
-    return true;
-  });
+  // Keep only the menu links this person has access to, and drop a
+  // submenu parent whose links are all hidden.
+  const visibleMenuItems = menuItems
+    .map((item) =>
+      item.submenu
+        ? { ...item, submenu: item.submenu.filter((sub) => allows(sub.access)) }
+        : item
+    )
+    .filter((item) =>
+      item.submenu ? item.submenu.length > 0 : allows(item.access)
+    );
 
   const [isOpen, setIsOpen] = useState(false);
   const [expandedMenu, setExpandedMenu] = useState(null);

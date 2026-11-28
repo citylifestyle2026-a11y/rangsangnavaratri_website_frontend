@@ -1,7 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { getApiErrorMessage } from "../../utilits/apiError";
 
-// Builds the 6 async thunks of one ledger module (expense / income).
+// Builds the async thunks of one ledger module (expense / income).
 // `name` namespaces the action types ("expense/createTag", ...), `label`
 // is the lowercase word used in fallback error messages.
 export const createLedgerThunks = (name, service, label) => {
@@ -44,6 +44,23 @@ export const createLedgerThunks = (name, service, label) => {
       "deleteEntry",
       (id) => service.deleteEntry(id),
       `Failed to delete ${label}`
+    ),
+
+    // ----- payments of one entry -----
+    addPayment: makeThunk(
+      "addPayment",
+      ({ id, data }) => service.addPayment(id, data),
+      `Failed to save the ${label} payment`
+    ),
+    getPayments: makeThunk(
+      "getPayments",
+      (id) => service.getPayments(id),
+      `Failed to fetch the ${label} payments`
+    ),
+    deletePayment: makeThunk(
+      "deletePayment",
+      ({ id, paymentId }) => service.deletePayment(id, paymentId),
+      `Failed to delete the ${label} payment`
     ),
   };
 };

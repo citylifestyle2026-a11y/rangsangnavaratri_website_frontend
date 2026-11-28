@@ -14,6 +14,7 @@ import CommonListLayout from "../Components/CommonListLayout";
 import CommonLoader from "../Components/CommonLoader";
 import CommonEmptyState from "../Components/CommonEmptyState";
 import DeleteEventModal from "../Components/DeleteEventModal";
+import usePermissions from "../hooks/usePermissions";
 
 const columns = [
   { key: "title", label: "Title" },
@@ -76,6 +77,13 @@ const isEventExpired = (event) => {
 };
 
 const Event = () => {
+  // What this person's role allows on this page (Admin: everything).
+  const { can } = usePermissions();
+  const canCreate = can("create event");
+  const canUpdate = can("update event");
+  const canDelete = can("delete event");
+  const canViewTicketTypes = can("read ticketType");
+
   const [searchTerm, setSearchTerm] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
@@ -273,11 +281,13 @@ const Event = () => {
           </div>
         }
         actions={
-          <Link to={'/create-event'}>
-            <button type="button" className="eventList__createBtn">
-              <span className="eventList__createBtnIcon">+</span> Create Event
-            </button>
-          </Link>
+          canCreate ? (
+            <Link to={'/create-event'}>
+              <button type="button" className="eventList__createBtn">
+                <span className="eventList__createBtnIcon">+</span> Create Event
+              </button>
+            </Link>
+          ) : null
         }
       />
 
@@ -377,9 +387,9 @@ const Event = () => {
                             className={`eventList__toggle ${event.isActive ? "eventList__toggleOn" : ""
                               }`}
                             onClick={() => {
-                              handleStatusChange(event);
+                              if (canUpdate) handleStatusChange(event);
                             }}
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: canUpdate ? "pointer" : "default" }}
                           >
                             <span className="eventList__toggleKnob" />
                           </span>
@@ -417,45 +427,51 @@ const Event = () => {
                                     View
                                   </button>
                                 </Link>
-                                <Link
-                                  to={`/ticket-type/${event._id}`}
-                                  state={{
-                                    eventName: event.title,
-                                    eventId: event._id,
-                                  }}
-                                >
+                                {canViewTicketTypes && (
+                                  <Link
+                                    to={`/ticket-type/${event._id}`}
+                                    state={{
+                                      eventName: event.title,
+                                      eventId: event._id,
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      className="eventList__actionItem"
+                                      onClick={closeActionMenu}
+                                    >
+                                      Ticket Type
+                                    </button>
+                                  </Link>
+                                )}
+                                {canUpdate && (
                                   <button
                                     type="button"
                                     className="eventList__actionItem"
-                                    onClick={closeActionMenu}
+                                    onClick={() => {
+                                      closeActionMenu();
+                                      // Reuse the Create Event page for editing —
+                                      // no /edit-event/:id or /create-event/:id
+                                      // route. CreateEvent.jsx reads
+                                      // location.state.eventId to switch into
+                                      // edit mode and fetch/populate the form.
+                                      navigate("/create-event", {
+                                        state: { eventId: event._id },
+                                      });
+                                    }}
                                   >
-                                    Ticket Type
+                                    Edit
                                   </button>
-                                </Link>
-                                <button
-                                  type="button"
-                                  className="eventList__actionItem"
-                                  onClick={() => {
-                                    closeActionMenu();
-                                    // Reuse the Create Event page for editing —
-                                    // no /edit-event/:id or /create-event/:id
-                                    // route. CreateEvent.jsx reads
-                                    // location.state.eventId to switch into
-                                    // edit mode and fetch/populate the form.
-                                    navigate("/create-event", {
-                                      state: { eventId: event._id },
-                                    });
-                                  }}
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  className="eventList__actionItem"
-                                  onClick={() => handleDeleteEvent(event)}
-                                >
-                                  Delete
-                                </button>
+                                )}
+                                {canDelete && (
+                                  <button
+                                    type="button"
+                                    className="eventList__actionItem"
+                                    onClick={() => handleDeleteEvent(event)}
+                                  >
+                                    Delete
+                                  </button>
+                                )}
                               </div>,
                               document.body
                             )}
