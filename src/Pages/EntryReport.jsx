@@ -383,7 +383,7 @@ export default function EntryReport() {
   // already uses.
   useEventExpiryRefetch(eventEndDate ? eventEndDate.getTime() : null, () => {
     dispatch(getActiveEvents());
-    if (eventId) {
+    if (eventId || hasSelectedEvent) {
       dispatch(getAllEntryReport(buildEntryReportParams(currentPage)));
     }
   });
@@ -400,11 +400,15 @@ export default function EntryReport() {
   const checkInSuccess = useSelector(selectCheckInSuccess);
   const prevCheckInSuccessRef = useRef(false);
   useEffect(() => {
-    if (checkInSuccess && !prevCheckInSuccessRef.current && eventId) {
+    if (
+      checkInSuccess &&
+      !prevCheckInSuccessRef.current &&
+      (eventId || hasSelectedEvent)
+    ) {
       dispatch(getAllEntryReport(buildEntryReportParams(currentPage)));
     }
     prevCheckInSuccessRef.current = checkInSuccess;
-  }, [checkInSuccess, eventId, dispatch, currentPage]);
+  }, [checkInSuccess, eventId, hasSelectedEvent, dispatch, currentPage]);
 
   // Auto-refresh when an event is deleted from the Event Management page
   // *while this component stays mounted* (e.g. a future in-page delete
@@ -454,7 +458,9 @@ export default function EntryReport() {
       skipSearchEffectRef.current = false;
       return;
     }
-    if (!eventId) return;
+    // "All Events" (eventId "") is a valid selection too, so search must
+    // work there as well — same rule as the fetch effect above.
+    if (!eventId && !hasSelectedEvent) return;
 
     searchDebounceTimerRef.current = setTimeout(() => {
       setPage(1);
@@ -994,7 +1000,7 @@ export default function EntryReport() {
               onClick={handleExport}
               loading={exportLoading}
               disabled={exportLoading}
-              label="Export Booking"
+              label="Export Entry Report"
             />
           </div>
         </div>

@@ -25,42 +25,18 @@ import api from "../api/axios";
 import { buildAccess } from "../utilits/permissions";
 import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 
-// Decorative mandala (rangoli) drawn with plain SVG — no image files needed.
-// One ring of petals is repeated by rotating the same shape, so the whole
-// drawing stays tiny. It only turns slowly and stops if the person has
-// "reduce motion" switched on (handled in Login.css).
-const PETAL_COUNT = 16;
+// "Remember me" keeps only the email / mobile number on THIS device so it is
+// pre-filled next time. The password is never stored. Unticking it (and
+// signing in) removes the saved value again.
+const REMEMBER_KEY = "rememberedLogin";
 
-const Mandala = () => (
-  <svg
-    className="emsLogin__mandala"
-    viewBox="-100 -100 200 200"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <g className="emsLogin__mandalaSpin">
-      {Array.from({ length: PETAL_COUNT }).map((_, i) => (
-        <g key={`outer-${i}`} transform={`rotate(${(360 / PETAL_COUNT) * i})`}>
-          <path
-            d="M0 -92 C 10 -78, 10 -62, 0 -50 C -10 -62, -10 -78, 0 -92 Z"
-            className={i % 2 === 0 ? "emsLogin__petalA" : "emsLogin__petalB"}
-          />
-          <circle cx="0" cy="-97" r="2.2" className="emsLogin__dot" />
-        </g>
-      ))}
-      {Array.from({ length: PETAL_COUNT / 2 }).map((_, i) => (
-        <g key={`mid-${i}`} transform={`rotate(${(360 / (PETAL_COUNT / 2)) * i + 11.25})`}>
-          <path
-            d="M0 -46 C 8 -36, 8 -26, 0 -18 C -8 -26, -8 -36, 0 -46 Z"
-            className="emsLogin__petalC"
-          />
-        </g>
-      ))}
-    </g>
-    <circle r="15" className="emsLogin__mandalaCore" />
-    <circle r="6" className="emsLogin__mandalaEye" />
-  </svg>
-);
+const readRememberedLogin = () => {
+  try {
+    return window.localStorage.getItem(REMEMBER_KEY) || "";
+  } catch {
+    return "";
+  }
+};
 
 const Login = () => {
   // WAKE-UP PING. On the hosting plan the Node.js app goes to sleep after a
@@ -76,10 +52,12 @@ const Login = () => {
     api.get("/health", { silent: true }).catch(() => {});
   }, []);
 
-  const [formData, setFormData] = useState({
-    login: "",
+  const [formData, setFormData] = useState(() => ({
+    login: readRememberedLogin(),
     password: "",
-  });
+  }));
+
+  const [rememberMe, setRememberMe] = useState(() => !!readRememberedLogin());
 
   // Field-level validation errors (client-side + backend field-specific).
   const [errors, setErrors] = useState({
@@ -326,6 +304,16 @@ const Login = () => {
     );
 
     if (login.fulfilled.match(result)) {
+      try {
+        if (rememberMe) {
+          window.localStorage.setItem(REMEMBER_KEY, formData.login.trim());
+        } else {
+          window.localStorage.removeItem(REMEMBER_KEY);
+        }
+      } catch {
+        // Storage blocked (private mode etc.) — sign-in still works.
+      }
+
       // Go straight to the first page this person's role can open
       // (e.g. "booking" role -> /booking) instead of bouncing via /dashboard.
       navigate(buildAccess(null, result.payload.user).landingPath(), { replace: true });
@@ -351,9 +339,6 @@ const Login = () => {
 
   return (
     <Box className="emsLogin__page">
-      {/* Faint mandala behind everything, like the festival artwork */}
-      <Mandala />
-
       <Grid container className="emsLogin__container">
 
         {/* Left Side: the event logo */}
@@ -371,16 +356,15 @@ const Login = () => {
 
             {authView === "login" && (
               <div className="emsLogin__welcome">
-                <Typography className="emsLogin__hello">Hello,</Typography>
                 <Typography
                   variant="h4"
                   component="h1"
                   className="emsLogin__welcomeTitle"
                 >
-                  Welcome Back
+                  Sign in
                 </Typography>
                 <Typography className="emsLogin__welcomeSub">
-                  Hey, Welcome back to your special place
+                  Enter your details to continue.
                 </Typography>
               </div>
             )}
@@ -505,8 +489,17 @@ const Login = () => {
                   )}
                 </div>
 
-                {/* Forgot Password */}
-                <div className="emsLogin__optionRow emsLogin__optionRow--end">
+                {/* Remember me + Forgot Password */}
+                <div className="emsLogin__optionRow">
+                  <label className="emsLogin__remember">
+                    <input
+                      type="checkbox"
+                      className="emsLogin__rememberBox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <span>Remember me</span>
+                  </label>
                   <button
                     type="button"
                     className="emsLogin__forgotLink"
