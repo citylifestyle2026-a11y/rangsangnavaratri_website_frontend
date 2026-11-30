@@ -38,6 +38,8 @@ export const ACCESS = {
   role: { permission: "read role" },
   permission: { permission: "read permission" },
   entryReport: { permission: "read entryReport" },
+  crew: { permission: "read crew" },
+  crewCategory: { permission: "read crewCategory" },
 
   // No matching permission exists for these -> Admin only.
   admin: { adminOnly: true },
@@ -51,6 +53,8 @@ const LANDING_ORDER = [
   ["/dashboard", ACCESS.dashboard],
   ["/booking", ACCESS.booking],
   ["/event", ACCESS.event],
+  ["/crew", ACCESS.crew],
+  ["/crew-categories", ACCESS.crewCategory],
   ["/user", ACCESS.user],
   ["/role", ACCESS.role],
   ["/permission", ACCESS.permission],

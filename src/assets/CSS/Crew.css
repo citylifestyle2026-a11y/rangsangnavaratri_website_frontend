@@ -1,0 +1,52 @@
+/* Crew Member + Crew Category pages. Re-uses the roleModal* look for the
+   dialogs and the userPage__* look for the lists; only extras live here. */
+
+.crewModal__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 700px) {
+  .crewModal__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+select.roleModalInput {
+  appearance: auto;
+  cursor: pointer;
+}
+
+textarea.roleModalInput {
+  min-height: 90px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.roleModalInput.roleModalInputError {
+  border-color: #e0331e;
+}
+
+
+.crewCell__sub {
+  display: block;
+  color: #9a9ca8;
+  font-size: 12px;
+}
+
+.crewTotals {
+  margin-top: 12px;
+  font-weight: 600;
+  color: #1b2a4e;
+  text-align: right;
+}
+
+/* Date popup that opens towards the left (field sits in the right column).
+   On phones Booking.css already centres the popup, so only apply on desktop. */
+@media (min-width: 768px) {
+  .bookingPage-dateWrap .bookingPage-datePopup--right {
+    left: auto;
+    right: 0;
+  }
+}

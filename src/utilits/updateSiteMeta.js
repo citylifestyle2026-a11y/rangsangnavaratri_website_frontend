@@ -1,20 +1,50 @@
-const PUBLIC_FAVICON = "/favicon - 1.png";
-const PRIVATE_FAVICON = "/favicon.png";
+import faviconUrl from "../assets/images/logo/shubh-avsar-favicon.png";
 
-const PUBLIC_TITLE = "City Toppers";
-const PRIVATE_TITLE = "City Lifestyle";
+// Browser tab title + icon for the whole app.
+// Tab title looks like "Crew Members | Shubh Avsar".
 
-export const updateSiteMeta = (isPrivate) => {
-  document.title = isPrivate ? PRIVATE_TITLE : PUBLIC_TITLE;
+const APP_NAME = "Shubh Avsar";
 
-  let favicon = document.querySelector('link[rel="icon"]');
+// First match wins, so longer / more specific paths come first.
+const PAGE_TITLES = [
+  ["/login", "Login"],
+  ["/dashboard", "Dashboard"],
+  ["/crew-categories", "Crew Category"],
+  ["/crew", "Crew Members"],
+  ["/create-event", "Event"],
+  ["/view-event", "Event Details"],
+  ["/ticket-type", "Ticket Types"],
+  ["/event", "Events"],
+  ["/view-booking", "Booking Details"],
+  ["/register-users", "Registered Users"],
+  ["/booking", "Booking"],
+  ["/entry-report", "Entry Report"],
+  ["/income", "Incomes"],
+  ["/expense", "Expenses"],
+  ["/user", "Users"],
+  ["/role", "Roles"],
+  ["/permission", "Permissions"],
+  ["/admin", "Admins"],
+  ["/profile", "Profile"],
+  ["/no-access", "No Access"],
+];
 
-  if (!favicon) {
-    favicon = document.createElement("link");
-    favicon.rel = "icon";
-    document.head.appendChild(favicon);
+const setIcon = (rel, href, extra = {}) => {
+  let link = document.querySelector(`link[rel="${rel}"]`);
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = rel;
+    document.head.appendChild(link);
   }
+  Object.assign(link, extra);
+  link.href = href;
+};
 
-  favicon.type = "image/png";
-  favicon.href = isPrivate ? PRIVATE_FAVICON : PUBLIC_FAVICON;
+export const updateSiteMeta = (pathname = "") => {
+  const match = PAGE_TITLES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  document.title = match ? `${match[1]} | ${APP_NAME}` : APP_NAME;
+
+  // Replaces whatever icon index.html shipped with.
+  setIcon("icon", faviconUrl, { type: "image/png" });
+  setIcon("apple-touch-icon", faviconUrl);
 };

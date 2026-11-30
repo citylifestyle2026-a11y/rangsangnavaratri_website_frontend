@@ -9,7 +9,7 @@ import {
   MdKeyboardDoubleArrowRight,
 } from 'react-icons/md';
 
-import { FaUsers, FaRupeeSign, FaPiggyBank } from 'react-icons/fa';
+import { FaUsers, FaRupeeSign, FaPiggyBank, FaUserFriends } from 'react-icons/fa';
 
 import {
   BsCalendarEventFill,
@@ -55,6 +55,14 @@ const menuItems = [
     icon: <BsFillTicketFill />,
     path: '/booking',
     access: ACCESS.booking,
+  },
+  {
+    label: 'Crew',
+    icon: <FaUserFriends />,
+    submenu: [
+      { label: 'Crew Members', path: '/crew', access: ACCESS.crew },
+      { label: 'Crew Category', path: '/crew-categories', access: ACCESS.crewCategory },
+    ],
   },
   {
     label: 'Incomes',

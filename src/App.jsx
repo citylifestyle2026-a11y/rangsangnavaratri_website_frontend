@@ -1,6 +1,6 @@
 import "./App.css";
 import "./assets/CSS/PageShell.css";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 
@@ -32,14 +32,18 @@ import Expense from "./Pages/Expense";
 import Income from "./Pages/Income";
 import TopProgressLoader from "./Components/TopProgressLoader";
 import NoAccess from "./Pages/NoAccess";
+import Crew from "./Pages/Crew";
+import CrewCategory from "./Pages/CrewCategory";
 import { ACCESS, NO_ACCESS_PATH } from "./utilits/permissions";
 
-// Every page of the app now belongs to the same (private) product, so the
-// favicon / tab title are set once instead of per route.
+// Sets the browser tab title ("Crew Members | Shubh Avsar") and the favicon,
+// and updates the title on every page change.
 function SiteMetaHandler() {
+  const { pathname } = useLocation();
+
   useEffect(() => {
-    updateSiteMeta(true);
-  }, []);
+    updateSiteMeta(pathname);
+  }, [pathname]);
 
   return null;
 }
@@ -132,6 +136,14 @@ function App() {
             <Route path="/booking" element={<Booking />} />
             <Route path="/view-booking/:id" element={<ViewBooking />} />
             <Route path="/register-users/:id" element={<RegisterUsers />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.crew} />}>
+            <Route path="/crew" element={<Crew />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.crewCategory} />}>
+            <Route path="/crew-categories" element={<CrewCategory />} />
           </Route>
 
           <Route element={<ProtectedRoute {...ACCESS.entryReport} />}>
