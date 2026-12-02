@@ -15,6 +15,8 @@ import { EmailOutlined, LockOutlined } from "@mui/icons-material";
 
 import {
   login,
+  getProfile,
+  clearAuth,
   forgotPassword,
   resetPasswordWithOtp,
   resetForgotPasswordState,
@@ -314,9 +316,20 @@ const Login = () => {
         // Storage blocked (private mode etc.) — sign-in still works.
       }
 
-      // Go straight to the first page this person's role can open
-      // (e.g. "booking" role -> /booking) instead of bouncing via /dashboard.
-      navigate(buildAccess(null, result.payload.user).landingPath(), { replace: true });
+      // Resolve access from the fresh server profile instead of permissions
+      // cached with the login response, which may belong to an older role.
+      const profileResult = await dispatch(getProfile());
+      if (getProfile.fulfilled.match(profileResult)) {
+        navigate(buildAccess(profileResult.payload.data).landingPath(), {
+          replace: true,
+        });
+        return;
+      }
+
+      setGeneralError(
+        profileResult.payload || "Unable to load your role permissions. Please try again."
+      );
+      dispatch(clearAuth());
       return;
     }
 

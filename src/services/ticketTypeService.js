@@ -6,6 +6,11 @@ export const createTicketTypeApi = (data) => {
 };
 
 // ================= GET ALL TICKET TYPES =================
+export const getTicketTypeEventsApi = async () => {
+  const response = await api.get("/ticket-type/events");
+  return response.data;
+};
+
 export const getAllTicketTypesApi = async (eventId, params) => {
   const response = await api.get(
     `/ticket-type/get-all-ticket-types/${eventId}`,

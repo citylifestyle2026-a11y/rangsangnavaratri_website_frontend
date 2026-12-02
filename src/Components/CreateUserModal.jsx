@@ -14,6 +14,13 @@ import {
   LOCAL_MOBILE_ERROR_MESSAGE,
 } from "../utilits/mobileNumber";
 
+const getAssignedRoleId = (user) => {
+  const assignedRole = user?.roleId ?? user?.role;
+  return typeof assignedRole === "object"
+    ? assignedRole?._id || ""
+    : assignedRole || "";
+};
+
 export default function CreateUserModal({
   onClose,
   isEditMode = false,
@@ -28,14 +35,14 @@ export default function CreateUserModal({
     name: "",
     mobile: "",
     email: "",
-    role: "checker",
+    role: "",
     password: "",
     confirmPassword: "",
   });
 
-  // Roles come from the Role page. Until the Roles API answers (or if it is
-  // not available yet) the old single "Checker" choice keeps the form working.
-  const [roleOptions, setRoleOptions] = useState([{ value: "checker", label: "Checker" }]);
+  const [roleOptions, setRoleOptions] = useState([]);
+  const [roleLoading, setRoleLoading] = useState(true);
+  const [roleLoadError, setRoleLoadError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -43,15 +50,16 @@ export default function CreateUserModal({
       try {
         const res = await getRolesApi({ page: 1, limit: 100 });
         const list = (res.roles || []).map((r) => ({ value: r._id, label: r.name }));
-        if (active && list.length > 0) {
+        if (active) {
           setRoleOptions(list);
-          // A role that is not in the list (e.g. the old "checker") must be picked again
-          setFormData((prev) =>
-            list.some((o) => o.value === prev.role) ? prev : { ...prev, role: "" }
-          );
+          if (list.length === 0) {
+            setRoleLoadError("No roles are available. Create a role before adding a user.");
+          }
         }
-      } catch {
-        /* keep the fallback option */
+      } catch (err) {
+        if (active) setRoleLoadError(getErrorText(err, "Failed to load roles."));
+      } finally {
+        if (active) setRoleLoading(false);
       }
     })();
     return () => {
@@ -99,10 +107,7 @@ export default function CreateUserModal({
           editUserData.email === "-"
             ? ""
             : editUserData.email || "",
-        role:
-          (typeof editUserData.role === "object"
-            ? editUserData.role?._id
-            : editUserData.roleId || editUserData.role) || "checker",
+        role: getAssignedRoleId(editUserData),
         password: "",
         confirmPassword: "",
       });
@@ -114,7 +119,7 @@ export default function CreateUserModal({
         name: "",
         mobile: "",
         email: "",
-        role: "checker",
+        role: "",
         password: "",
         confirmPassword: "",
       });
@@ -175,8 +180,8 @@ export default function CreateUserModal({
       errors.name = "Name is required.";
     }
 
-    if (!formData.role) {
-      errors.role = "Role is required.";
+    if (!roleOptions.some((option) => option.value === formData.role)) {
+      errors.role = "Select a valid role.";
     }
 
     if (!formData.mobile.trim()) {
@@ -391,7 +396,7 @@ export default function CreateUserModal({
               onChange={handleChange}
             >
               <option value="" disabled>
-                select an option
+                {roleLoading ? "Loading roles..." : "Select a role"}
               </option>
               {roleOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -400,6 +405,7 @@ export default function CreateUserModal({
               ))}
             </select>
             {formErrors.role && <p className="fieldError">{formErrors.role}</p>}
+            {roleLoadError && <p className="fieldError">{roleLoadError}</p>}
           </div>
 
           <div className="fieldGroup">
@@ -496,7 +502,7 @@ export default function CreateUserModal({
             type="button"
             className="modalCreateButton"
             onClick={handleSubmit}
-            disabled={loading}
+            disabled={loading || roleLoading || roleOptions.length === 0}
           >
             {loading ? "Saving..." : isEditMode ? "Save" : "Create"}
           </button>

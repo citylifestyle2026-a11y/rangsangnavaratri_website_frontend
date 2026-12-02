@@ -167,6 +167,7 @@ const clearAuthState = (state) => {
   state.profile = null;
   state.profileLoading = false;
   state.profileError = null;
+  state.profileRequestId = null;
 
   state.updateLoading = false;
   state.updateError = null;
@@ -193,18 +194,28 @@ const clearAuthState = (state) => {
   localStorage.removeItem("user");
 };
 
-// Keeps the login-derived `state.user` (and its localStorage cache) in
-// sync with the latest profileImage/profileImagePublicId whenever a
-// fresher copy comes back from getProfile/updateProfile. `currentUser`
-// throughout the app is resolved as `profile || authUser` (Header.jsx,
-// Sidebar.jsx) — without this, `authUser` (and the localStorage copy
-// used to seed it on refresh) could keep serving a stale image in the
-// moment before `profile` has loaded.
-const syncUserProfileImage = (state, latest) => {
+// Keep display fields in the login cache fresh, but never retain cached
+// role permissions that the latest server profile did not return.
+const syncUserProfile = (state, latest) => {
   if (!state.user || !latest) return;
 
+  const authorizationFields = [
+    "role",
+    "roleId",
+    "roleName",
+    "permissionNames",
+    "permissions",
+  ];
+  const user = { ...state.user };
+  authorizationFields.forEach((field) => {
+    delete user[field];
+    if (Object.prototype.hasOwnProperty.call(latest, field)) {
+      user[field] = latest[field];
+    }
+  });
+
   state.user = {
-    ...state.user,
+    ...user,
     profileImage: latest.profileImage,
     profileImagePublicId: latest.profileImagePublicId,
   };
@@ -224,8 +235,9 @@ const authSlice = createSlice({
     // Get Profile state — kept separate from login's loading/error so
     // fetching the profile never affects the Login page's spinner/alert.
     profile: null,
-    profileLoading: false,
+    profileLoading: Boolean(localStorage.getItem("token")),
     profileError: null,
+    profileRequestId: null,
 
     // Update Profile state — kept separate from both of the above so
     // editing the profile never affects the initial page-load spinner
@@ -312,6 +324,10 @@ const authSlice = createSlice({
 
         state.user = action.payload.user;
         state.token = action.payload.token;
+        state.profile = null;
+        state.profileLoading = true;
+        state.profileError = null;
+        state.profileRequestId = null;
 
         // Save token
         localStorage.setItem(
@@ -331,22 +347,28 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
-      .addCase(getProfile.pending, (state) => {
+      .addCase(getProfile.pending, (state, action) => {
         state.profileLoading = true;
         state.profileError = null;
+        state.profileRequestId = action.meta.requestId;
       })
 
       .addCase(getProfile.fulfilled, (state, action) => {
+        if (state.profileRequestId !== action.meta.requestId) return;
         state.profileLoading = false;
+        state.profileRequestId = null;
         // Backend response shape is { success, data }, not { user }.
         // data never includes password (backend excludes it).
         state.profile = action.payload.data;
 
-        syncUserProfileImage(state, action.payload.data);
+        syncUserProfile(state, action.payload.data);
       })
 
       .addCase(getProfile.rejected, (state, action) => {
+        if (state.profileRequestId !== action.meta.requestId) return;
         state.profileLoading = false;
+        state.profileRequestId = null;
+        state.profile = null;
         state.profileError = action.payload;
       })
 
@@ -357,11 +379,13 @@ const authSlice = createSlice({
 
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.updateLoading = false;
+        state.profileLoading = false;
+        state.profileRequestId = null;
         // Update API already returns the updated Admin in { data },
         // so we use it directly instead of firing another getProfile().
         state.profile = action.payload.data;
 
-        syncUserProfileImage(state, action.payload.data);
+        syncUserProfile(state, action.payload.data);
       })
 
       .addCase(updateProfile.rejected, (state, action) => {

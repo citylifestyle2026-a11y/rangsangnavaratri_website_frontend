@@ -7,10 +7,13 @@ import CommonSelect from "../Components/CommonSelect";
 import { getDashboardSummary } from "../redux/dashboard/dashboardThunk";
 import { clearDashboardState } from "../redux/dashboard/dashboardSlice";
 import { getAllEvents } from "../redux/event/eventThunk";
+import usePermissions from "../hooks/usePermissions";
 import '../assets/CSS/DashboardPage.css';
 
 export default function DashboardPage() {
   const dispatch = useDispatch();
+  const { can } = usePermissions();
+  const canReadEvents = can("read event");
   const { dashboardData, loading, error } = useSelector((state) => state.dashboard);
   // Every non-deleted event (active AND inactive/expired) — same source
   // Booking.jsx already uses for its own Event filter — powers the
@@ -25,8 +28,9 @@ export default function DashboardPage() {
   const [selectedEventId, setSelectedEventId] = useState("");
 
   useEffect(() => {
+    if (!canReadEvents) return;
     dispatch(getAllEvents({ page: 1, limit: 1000, search: "" }));
-  }, [dispatch]);
+  }, [dispatch, canReadEvents]);
 
   // Applies immediately on selection — no separate "Search"/"Apply"
   // step needed to see the chosen event's dashboard data.
@@ -266,16 +270,18 @@ export default function DashboardPage() {
               <p className="pageSubtitle" style={{ margin: 0 }}>Dashboard</p>
             </div>
 
-            <div className="dashboardPage-eventSelectWrap">
-              <span className="dashboardPage-eventSelectLabel">Event</span>
-              <CommonSelect
-                className="dashboardPage-eventSelect"
-                value={selectedEventId}
-                onChange={(e) => setSelectedEventId(e.target.value)}
-                placeholder="Active Event (Default)"
-                options={eventOptions}
-              />
-            </div>
+            {canReadEvents && (
+              <div className="dashboardPage-eventSelectWrap">
+                <span className="dashboardPage-eventSelectLabel">Event</span>
+                <CommonSelect
+                  className="dashboardPage-eventSelect"
+                  value={selectedEventId}
+                  onChange={(e) => setSelectedEventId(e.target.value)}
+                  placeholder="Active Event (Default)"
+                  options={eventOptions}
+                />
+              </div>
+            )}
           </div>
 
           {/* Red event banner */}

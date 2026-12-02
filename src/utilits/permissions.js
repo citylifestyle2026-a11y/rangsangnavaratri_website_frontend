@@ -1,10 +1,10 @@
 // Single source of truth for "who can see / do what" on the frontend.
 //
 // Permission names are written "<action> <resource>" (e.g. "read booking",
-// "create event") and come from the logged-in person's Role. The backend
-// sends them as `permissionNames` on login and on /auth/profile. Older
-// accounts may only have the two legacy names ("Entry Report", "QR Pass"),
-// which are translated below so both styles keep working.
+// "create event") and come from the logged-in person's Role. They may be
+// sent as `permissionNames` / `permissions`, or populated on `role.permissions`.
+// Older accounts may only have the two legacy names ("Entry Report", "QR
+// Pass"), which are translated below so both styles keep working.
 //
 // Admin accounts (role === "admin") are never limited by permissions.
 
@@ -21,6 +21,35 @@ const normalize = (name) => {
   return mapped.trim().toLowerCase();
 };
 
+const getPermissionNames = (user) => {
+  const candidates = [
+    user?.permissionNames,
+    user?.roleId?.permissionNames,
+    user?.roleId?.permissions,
+    user?.role?.permissionNames,
+    user?.role?.permissions,
+    user?.permissions,
+  ].filter(Array.isArray);
+
+  return candidates.find((permissions) => permissions.length > 0) ?? candidates[0] ?? null;
+};
+
+export const getRoleName = (...users) => {
+  const candidates = [
+    ...users.map((user) => user?.roleName),
+    ...users.map((user) =>
+      typeof user?.roleId === "object" ? user.roleId?.name ?? user.roleId?.role : null
+    ),
+    ...users.map((user) =>
+      typeof user?.role === "object" ? user.role?.name ?? user.role?.role : null
+    ),
+    ...users.map((user) => (typeof user?.role === "string" ? user.role : null)),
+    ...users.map((user) => (typeof user?.roleId === "string" ? user.roleId : null)),
+  ];
+
+  return candidates.find((name) => typeof name === "string" && name.trim())?.trim() || "";
+};
+
 // What a page / menu item needs.
 //   permission : string, or an array meaning "any one of these"
 //   adminOnly  : true -> only Admin accounts (no permission exists for it)
@@ -30,6 +59,7 @@ const normalize = (name) => {
 export const ACCESS = {
   dashboard: { permission: "read dashboard" },
   event: { permission: "read event" },
+  eventCreate: { permission: "create event" },
   // Create Event page is also used for editing an event.
   eventForm: { permission: ["create event", "update event"] },
   ticketType: { permission: "read ticketType" },
@@ -53,6 +83,8 @@ const LANDING_ORDER = [
   ["/dashboard", ACCESS.dashboard],
   ["/booking", ACCESS.booking],
   ["/event", ACCESS.event],
+  ["/create-event", ACCESS.eventCreate],
+  ["/ticket-management", ACCESS.ticketType],
   ["/crew", ACCESS.crew],
   ["/crew-categories", ACCESS.crewCategory],
   ["/user", ACCESS.user],
@@ -63,24 +95,26 @@ const LANDING_ORDER = [
 
 export const NO_ACCESS_PATH = "/no-access";
 
-// Builds the access object from the redux auth state. Fields are resolved
-// one by one (live `profile` first, then the `user` cached at login) so a
-// gap in one response can't blank out a value the other still has.
-export const buildAccess = (profile, authUser) => {
-  const role = profile?.role ?? authUser?.role ?? null;
+// Builds access only from the latest profile returned by the server.
+// Missing profile permissions grant no access; cached login values are not
+// an authorization source.
+export const buildAccess = (profile) => {
+  const roleName = getRoleName(profile);
+  const role = typeof roleName === "string" ? roleName.trim().toLowerCase() || null : null;
   const isAdmin = role === "admin";
 
-  const rawNames = Array.isArray(profile?.permissionNames)
-    ? profile.permissionNames
-    : Array.isArray(authUser?.permissionNames)
-    ? authUser.permissionNames
-    : Array.isArray(profile?.permissions)
-    ? profile.permissions
-    : Array.isArray(authUser?.permissions)
-    ? authUser.permissions
-    : [];
-
-  const granted = new Set(rawNames.map(normalize).filter(Boolean));
+  const rawNames = getPermissionNames(profile) ?? [];
+  const granted = new Set(
+    rawNames
+      .map((permission) =>
+        normalize(
+          typeof permission === "string"
+            ? permission
+            : permission?.name ?? permission?.permission?.name
+        )
+      )
+      .filter(Boolean)
+  );
 
   // `required` may be a string or an array (any one of them is enough).
   const can = (required) => {

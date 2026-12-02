@@ -4,11 +4,12 @@ import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 import "../assets/CSS/DeleteEventModal.css";
 import { deleteEvent } from "../redux/event/eventThunk";
 import { showSuccess } from "../utilits/toast";
+import usePermissions from "../hooks/usePermissions";
 
 // Second step of the secure Manual Event Delete flow (Step 4): the
 // existing "Are you sure?" SweetAlert confirmation (still in Event.jsx)
 // happens first; only once that's confirmed does this modal open, asking
-// the currently authenticated admin to re-enter their own email +
+// the currently authenticated account to re-enter its own email +
 // password. Submitting calls the (Step 3) DELETE /events/:id/delete API
 // via the existing deleteEvent thunk/eventService — nothing about the
 // delete transaction itself is duplicated or reimplemented here.
@@ -19,6 +20,7 @@ export default function DeleteEventModal({
   onSuccess,
 }) {
   const dispatch = useDispatch();
+  const { isAdmin } = usePermissions();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,8 +45,10 @@ export default function DeleteEventModal({
   const handleDelete = async () => {
     const trimmedEmail = email.trim();
 
-    if (!trimmedEmail || !password) {
-      setFormError("Admin email and password are required.");
+    if ((isAdmin && !trimmedEmail) || !password) {
+      setFormError(
+        isAdmin ? "Account email and password are required." : "Password is required."
+      );
       return;
     }
 
@@ -54,7 +58,7 @@ export default function DeleteEventModal({
     const result = await dispatch(
       deleteEvent({
         id: eventId,
-        email: trimmedEmail,
+        ...(trimmedEmail && { email: trimmedEmail }),
         password,
       })
     );
@@ -96,12 +100,12 @@ export default function DeleteEventModal({
         className="eventDeleteContainer"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="eventDeleteTitle">Confirm Admin Password</h2>
+        <h2 className="eventDeleteTitle">Confirm Account Password</h2>
 
         <p className="eventDeleteMessage">
           To permanently delete{" "}
           <span className="eventDeleteHighlight">{eventTitle}</span>, please
-          confirm your admin credentials.
+          confirm your account credentials.
         </p>
 
         {/* Decoy fields: invisible to the admin, but browsers that ignore
@@ -114,23 +118,25 @@ export default function DeleteEventModal({
           <input type="password" name="password" tabIndex={-1} autoComplete="current-password" />
         </div>
 
-        <div className="eventDeleteFieldGroup">
-          <label className="eventDeleteLabel">
-            Admin Email <span className="eventDeleteRequired">*</span>
-          </label>
-          <input
-            type="email"
-            className="eventDeleteInput"
-            placeholder="Enter admin email"
-            value={email}
-            onChange={handleEmailChange}
-            onFocus={() => setEmailLocked(false)}
-            disabled={isSubmitting}
-            readOnly={emailLocked}
-            name="admin-delete-email-field"
-            autoComplete="off"
-          />
-        </div>
+        {isAdmin && (
+          <div className="eventDeleteFieldGroup">
+            <label className="eventDeleteLabel">
+              Account Email <span className="eventDeleteRequired">*</span>
+            </label>
+            <input
+              type="email"
+              className="eventDeleteInput"
+              placeholder="Enter account email"
+              value={email}
+              onChange={handleEmailChange}
+              onFocus={() => setEmailLocked(false)}
+              disabled={isSubmitting}
+              readOnly={emailLocked}
+              name="admin-delete-email-field"
+              autoComplete="off"
+            />
+          </div>
+        )}
 
         <div className="eventDeleteFieldGroup">
           <label className="eventDeleteLabel">
@@ -141,7 +147,7 @@ export default function DeleteEventModal({
               type={showPassword ? "text" : "password"}
               data-no-autocap="true"
               className="eventDeleteInput"
-              placeholder="Enter admin password"
+              placeholder="Enter account password"
               value={password}
               onChange={handlePasswordChange}
               onFocus={() => setPasswordLocked(false)}
