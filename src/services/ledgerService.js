@@ -1,15 +1,15 @@
 import api from "../api/axios";
 
-// Expense and Income are the same shape of module (a list of tags + a list
-// of entries that each belong to a tag), so both talk to the API through
+// Expense and Income are the same shape of module (entries belong to an
+// Event and a tag), so both talk to the API through
 // this one factory. Only the base path differs:
 //   expenseService -> /expenses/...      incomeService -> /incomes/...
 //
 //   POST   {base}/tags/create        { name }
 //   GET    {base}/tags/get-all
-//   POST   {base}/create             { tag, name, amount, description }
-//   GET    {base}/get-all            ?page&limit&search&tag&sortBy&sortOrder
-//   PUT    {base}/:id/update
+//   POST   {base}/create             { eventId, tag, name, amount, description }
+//   GET    {base}/get-all            ?page&limit&search&tag&eventId&sortBy&sortOrder
+//   PUT    {base}/:id/update         { eventId?, tag?, name?, amount?, description? }
 //   DELETE {base}/:id/delete
 //
 // Payments of one entry (an Expense entry is PAID in installments, an Income

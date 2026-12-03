@@ -8,7 +8,18 @@ import { getErrorText } from "../utilits/apiError";
 import { formatINR } from "../utilits/currency";
 import { getPaid } from "../utilits/ledgerPayments";
 
-const EMPTY_FORM = { tag: "", name: "", amount: "", description: "" };
+const EMPTY_FORM = {
+  eventId: "",
+  tag: "",
+  name: "",
+  amount: "",
+  description: "",
+};
+
+const getEntryEventId = (entry) =>
+  entry?.eventId && typeof entry.eventId === "object"
+    ? entry.eventId._id || ""
+    : entry?.eventId || "";
 
 // The API may send an entry's tag populated ({ _id, name }) or as a bare id.
 export const getEntryTagId = (entry) =>
@@ -27,6 +38,9 @@ export default function LedgerEntryModal({
   isEditMode = false,
   editData = null,
   onSaved,
+  eventOptions = [],
+  eventsLoading = false,
+  eventsError = "",
 }) {
   const dispatch = useDispatch();
   const { tags, saving } = useSelector((state) => state[module.sliceKey]);
@@ -46,6 +60,7 @@ export default function LedgerEntryModal({
   useEffect(() => {
     if (isEditMode && editData) {
       setFormData({
+        eventId: getEntryEventId(editData),
         tag: getEntryTagId(editData),
         name: editData.name || "",
         amount: editData.amount ?? "",
@@ -68,6 +83,7 @@ export default function LedgerEntryModal({
   const validate = () => {
     const errors = {};
 
+    if (!formData.eventId) errors.eventId = "Event is required.";
     if (!formData.tag) errors.tag = "Tag is required.";
     if (!formData.name.trim()) errors.name = "Name is required.";
 
@@ -91,6 +107,7 @@ export default function LedgerEntryModal({
     if (!validate()) return;
 
     const payload = {
+      eventId: formData.eventId,
       tag: formData.tag,
       name: formData.name.trim(),
       amount: Number(formData.amount),
@@ -143,6 +160,41 @@ export default function LedgerEntryModal({
         </div>
 
         <div className="ledgerModal__grid">
+          <div className="ledgerModal__field ledgerModal__fieldHalf">
+            <label className="ledgerModal__label" htmlFor="ledgerEntryEvent">
+              Event <span className="ledgerModal__required">*</span>
+            </label>
+            <select
+              id="ledgerEntryEvent"
+              name="eventId"
+              className="ledgerModal__input ledgerModal__select"
+              value={formData.eventId}
+              onChange={handleChange}
+              disabled={
+                eventsLoading || Boolean(eventsError) || eventOptions.length === 0
+              }
+              required
+            >
+              <option value="">
+                {eventsLoading ? "Loading events..." : "Select an event"}
+              </option>
+              {eventOptions.map((event) => (
+                <option key={event.value} value={event.value}>
+                  {event.label}
+                </option>
+              ))}
+            </select>
+            {(formErrors.eventId ||
+              eventsError ||
+              (!eventsLoading && !eventsError && eventOptions.length === 0)) && (
+              <p className="ledgerModal__error">
+                {formErrors.eventId ||
+                  eventsError ||
+                  "No events found. Create an event before adding this record."}
+              </p>
+            )}
+          </div>
+
           <div className="ledgerModal__field ledgerModal__fieldHalf">
             <label className="ledgerModal__label" htmlFor="ledgerEntryTag">
               Tags <span className="ledgerModal__required">*</span>

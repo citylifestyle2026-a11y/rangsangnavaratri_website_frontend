@@ -1,14 +1,79 @@
-import React, { useEffect, useMemo, useCallback, useState } from "react";
+import React, { useEffect, useMemo, useCallback, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Sidebar from "../Components/Sidebar";
 import Header from "../Components/Header";
 import DashboardCard from "../Components/DashboardCard";
-import CommonSelect from "../Components/CommonSelect";
 import { getDashboardSummary } from "../redux/dashboard/dashboardThunk";
 import { clearDashboardState } from "../redux/dashboard/dashboardSlice";
 import { getAllEvents } from "../redux/event/eventThunk";
 import usePermissions from "../hooks/usePermissions";
+import { Box, MenuItem, Select as MuiSelect } from "@mui/material";
 import '../assets/CSS/DashboardPage.css';
+
+const getEventEndTime = (event) => {
+  const endDateTime = event?.endDateTime;
+  if (endDateTime instanceof Date) {
+    const endTime = endDateTime.getTime();
+    return Number.isFinite(endTime) ? endTime : null;
+  }
+  if (typeof endDateTime !== "string" || !endDateTime.trim()) return null;
+
+  const value = endDateTime.trim();
+  const hasTimezoneOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
+  const endTime = new Date(
+    hasTimezoneOffset ? value : `${value}+05:30`
+  ).getTime();
+  return Number.isFinite(endTime) ? endTime : null;
+};
+
+const isEventExpired = (event, now = Date.now()) => {
+  const endTime = getEventEndTime(event);
+  return endTime !== null && now > endTime;
+};
+
+const getEventWindow = (event) => {
+  if (event?.isActive !== true) return null;
+
+  const startTime = new Date(event.startDateTime).getTime();
+  const endTime = new Date(event.endDateTime).getTime();
+  if (
+    !Number.isFinite(startTime) ||
+    !Number.isFinite(endTime) ||
+    endTime <= startTime
+  ) {
+    return null;
+  }
+
+  return { event, startTime, endTime };
+};
+
+const getAutomaticEvent = (events, now = Date.now()) => {
+  // Event datetimes include an explicit +05:30 offset, so comparing their
+  // parsed instants with Date.now() is independent of the browser timezone.
+  const eligibleEvents = (events || [])
+    .map(getEventWindow)
+    .filter((eventWindow) => eventWindow && eventWindow.endTime > now);
+  const runningEvents = eligibleEvents.filter(
+    ({ startTime }) => startTime <= now
+  );
+
+  if (runningEvents.length === 1) return runningEvents[0].event;
+  if (runningEvents.length > 1) return null;
+
+  const upcomingEvents = eligibleEvents
+    .filter(({ startTime }) => startTime > now)
+    .sort((a, b) => a.startTime - b.startTime);
+
+  if (
+    upcomingEvents.length === 0 ||
+    (upcomingEvents.length > 1 &&
+      upcomingEvents[0].startTime === upcomingEvents[1].startTime)
+  ) {
+    return null;
+  }
+
+  return upcomingEvents[0].event;
+};
 
 export default function DashboardPage() {
   const dispatch = useDispatch();
@@ -18,25 +83,65 @@ export default function DashboardPage() {
   // Every non-deleted event (active AND inactive/expired) — same source
   // Booking.jsx already uses for its own Event filter — powers the
   // dashboard's own Event selector below.
-  const { events } = useSelector((state) => state.event);
+  const { events, error: eventsError } = useSelector((state) => state.event);
 
-  // "" = default (currently active event, or the most recently expired
-  // one if nothing is running — resolved server-side). Any other value
-  // is a specific event id, active or inactive/expired, chosen by the
-  // admin — its own data is shown on its own, never combined with any
-  // other event's numbers.
+  // An empty ID means no event is currently eligible for automatic selection.
   const [selectedEventId, setSelectedEventId] = useState("");
+  const isManualSelection = useRef(false);
+  const [eventsLoaded, setEventsLoaded] = useState(false);
+  const [eventsReloadKey, setEventsReloadKey] = useState(0);
+  const [eventClockVersion, setEventClockVersion] = useState(0);
+  const [eventLabelNow, setEventLabelNow] = useState(0);
 
   useEffect(() => {
     if (!canReadEvents) return;
-    dispatch(getAllEvents({ page: 1, limit: 1000, search: "" }));
-  }, [dispatch, canReadEvents]);
+    let active = true;
+    dispatch(getAllEvents({ page: 1, limit: 1000, search: "" })).then(() => {
+      if (active) setEventsLoaded(true);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch, canReadEvents, eventsReloadKey]);
+
+  useEffect(() => {
+    if (!canReadEvents || !eventsLoaded || eventsError) return;
+
+    if (isManualSelection.current) {
+      const manualEventStillAvailable = (events || []).some(
+        (event) =>
+          event._id === selectedEventId &&
+          (event.isActive === true || isEventExpired(event))
+      );
+      if (manualEventStillAvailable) return;
+      isManualSelection.current = false;
+    }
+
+    const automaticEvent = getAutomaticEvent(events);
+    const nextEventId = automaticEvent?._id || "";
+    setSelectedEventId((currentEventId) =>
+      currentEventId === nextEventId ? currentEventId : nextEventId
+    );
+  }, [
+    canReadEvents,
+    events,
+    eventsError,
+    eventsLoaded,
+    eventClockVersion,
+    selectedEventId,
+  ]);
 
   // Applies immediately on selection — no separate "Search"/"Apply"
   // step needed to see the chosen event's dashboard data.
   useEffect(() => {
+    if (canReadEvents && !eventsLoaded) return;
+
+    dispatch(clearDashboardState());
+    if (canReadEvents && (eventsError || !selectedEventId)) return;
+
     dispatch(getDashboardSummary(selectedEventId || undefined));
-  }, [dispatch, selectedEventId]);
+  }, [dispatch, selectedEventId, canReadEvents, eventsLoaded, eventsError]);
 
   useEffect(() => {
     return () => {
@@ -46,83 +151,143 @@ export default function DashboardPage() {
 
   const handleRetry = useCallback(() => {
     dispatch(clearDashboardState());
+    if (canReadEvents && eventsError) {
+      setEventsLoaded(false);
+      isManualSelection.current = false;
+      setEventsReloadKey((key) => key + 1);
+      return;
+    }
     dispatch(getDashboardSummary(selectedEventId || undefined));
-  }, [dispatch, selectedEventId]);
+  }, [dispatch, selectedEventId, canReadEvents, eventsError]);
 
-  // Only ever lists ACTIVE events (isActive === true) — same rule
-  // Booking.jsx's own Event filter already uses. An event manually
-  // marked Inactive by the Admin is intentionally left out of this
-  // dropdown entirely. This is independent of time-based expiry: an
-  // expired-but-still-isActive event (the normal case — expiry never
-  // flips isActive on its own) remains selectable here.
+  // Keep active events and expired events in the selector; expiry is
+  // determined from endDateTime, not the event's active status.
   const eventOptions = useMemo(
-    () =>
-      (events || [])
-        .filter((event) => event.isActive === true)
+    () => {
+      return (events || [])
         .map((event) => ({
+          event,
+          expired: isEventExpired(event, eventLabelNow),
+        }))
+        .filter(({ event, expired }) => event.isActive === true || expired)
+        .map(({ event, expired }) => ({
           value: event._id,
-          label: event.title,
-        })),
-    [events]
+          title: event.title,
+          expired,
+        }));
+    },
+    [events, eventLabelNow]
   );
 
   const activeEvent = dashboardData?.activeEvent;
-  const activeEventEndDateTime = activeEvent?.endDateTime;
 
-  // Auto-refetch once the active event's own endDateTime is reached, so
-  // Active -> Inactive/Expired shows up without a manual refresh.
-  //
-  // Single, self-contained effect — no separate hook file, no
-  // ref-wrapped callback. `dispatch` from useDispatch() is already
-  // referentially stable, so there's nothing here that needs a ref to
-  // stay fresh; the only dependency that matters is the event's own
-  // end time.
+  // Update dropdown labels as event end times pass, independently of
+  // automatic/manual event selection.
   useEffect(() => {
-    if (!activeEventEndDateTime) return;
+    if (!canReadEvents || !eventsLoaded || eventsError) return;
 
-    const endTime = new Date(activeEventEndDateTime).getTime();
-    if (Number.isNaN(endTime)) return;
+    let timerId;
+    const refreshExpiredLabels = () => {
+      if (timerId) window.clearTimeout(timerId);
 
-    let hasFired = false;
-    const refetch = () => {
-      if (hasFired) return;
-      hasFired = true;
-      dispatch(getDashboardSummary(selectedEventId || undefined));
+      const now = Date.now();
+      setEventLabelNow(now);
+      const nextEndTime = (events || [])
+        .map(getEventEndTime)
+        .filter((endTime) => endTime !== null && endTime > now)
+        .reduce((nearest, endTime) => Math.min(nearest, endTime), Infinity);
+      if (!Number.isFinite(nextEndTime)) return;
+
+      const MAX_TIMEOUT_MS = 2147483647;
+      timerId = window.setTimeout(
+        refreshExpiredLabels,
+        Math.min(Math.max(0, nextEndTime - now) + 25, MAX_TIMEOUT_MS)
+      );
     };
 
-    const msRemaining = endTime - Date.now();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        refreshExpiredLabels();
+      }
+    };
+    refreshExpiredLabels();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleVisibilityChange);
 
-    if (msRemaining <= 0) {
-      // Already past expiry by the time this effect ran (e.g. the tab
-      // was backgrounded through the expiry moment) — refetch now.
-      refetch();
-      return;
+    return () => {
+      if (timerId) window.clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleVisibilityChange);
+    };
+  }, [canReadEvents, events, eventsError, eventsLoaded]);
+
+  // Re-evaluate the automatic event at each event start/end boundary.
+  // A manually selected event remains selected until it expires.
+  useEffect(() => {
+    if (!canReadEvents || !eventsLoaded || eventsError) return;
+
+    const now = Date.now();
+    let nextBoundary = Infinity;
+
+    if (isManualSelection.current) {
+      const selectedEvent = (events || []).find(
+        (event) => event._id === selectedEventId
+      );
+      const selectedWindow = getEventWindow(selectedEvent);
+      if (selectedWindow && selectedWindow.endTime > now) {
+        nextBoundary = selectedWindow.endTime;
+      }
+    } else {
+      (events || []).forEach((event) => {
+        const eventWindow = getEventWindow(event);
+        if (!eventWindow) return;
+        if (eventWindow.startTime > now) {
+          nextBoundary = Math.min(nextBoundary, eventWindow.startTime);
+        }
+        if (eventWindow.endTime > now) {
+          nextBoundary = Math.min(nextBoundary, eventWindow.endTime);
+        }
+      });
     }
 
-    // setTimeout's delay is stored as a 32-bit signed int; anything
-    // past ~24.8 days overflows and fires almost immediately. Clamping
-    // means a far-future endDateTime schedules a safe recheck instead.
+    if (!Number.isFinite(nextBoundary)) return;
+
+    let hasRechecked = false;
+    const recheck = () => {
+      if (hasRechecked) return;
+      hasRechecked = true;
+      if (isManualSelection.current && Date.now() >= nextBoundary) {
+        isManualSelection.current = false;
+      }
+      setEventClockVersion((version) => version + 1);
+    };
+
     const MAX_TIMEOUT_MS = 2147483647;
     const timerId = window.setTimeout(
-      refetch,
-      Math.min(msRemaining, MAX_TIMEOUT_MS)
+      recheck,
+      Math.min(Math.max(0, nextBoundary - now) + 25, MAX_TIMEOUT_MS)
     );
-
-    // Fallback: if the tab was backgrounded and the timer's actual fire
-    // time drifted (browsers throttle timers in inactive tabs), catch
-    // up as soon as the tab becomes visible again.
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && Date.now() >= endTime) {
-        refetch();
+      if (document.visibilityState === "visible" && Date.now() >= nextBoundary) {
+        recheck();
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleVisibilityChange);
 
     return () => {
       window.clearTimeout(timerId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleVisibilityChange);
     };
-  }, [activeEventEndDateTime, dispatch, selectedEventId]);
+  }, [
+    canReadEvents,
+    events,
+    eventsError,
+    eventsLoaded,
+    eventClockVersion,
+    selectedEventId,
+  ]);
 
   // The overall stat counts from dashboard.service.js's
   // getDashboardCounts(). Each is a single number — the backend doesn't
@@ -248,13 +413,14 @@ export default function DashboardPage() {
     [dashboardData]
   );
 
-  const bookingIncome = dashboardData?.totalPassAmount || 0;
-  const otherIncome = dashboardData?.totalIncome || 0;
-  const totalExpense = dashboardData?.totalExpense || 0;
-  const balance = bookingIncome + otherIncome - totalExpense;
+  const bookingIncome = dashboardData?.bookingIncome ?? 0;
+  const otherIncome = dashboardData?.income ?? dashboardData?.totalIncome ?? 0;
+  const totalExpense = dashboardData?.expense ?? dashboardData?.totalExpense ?? 0;
+  const balance = otherIncome + bookingIncome - totalExpense;
 
-  const showSkeleton = loading && !dashboardData;
-  const showBody = !showSkeleton && !(error && !dashboardData);
+  const dashboardError = error || (canReadEvents && eventsLoaded ? eventsError : null);
+  const showSkeleton = (loading && !dashboardData) || (canReadEvents && !eventsLoaded);
+  const showBody = !showSkeleton && !(dashboardError && !dashboardData);
 
   return (
     <div className="dashboardPage appPage">
@@ -273,13 +439,56 @@ export default function DashboardPage() {
             {canReadEvents && (
               <div className="dashboardPage-eventSelectWrap">
                 <span className="dashboardPage-eventSelectLabel">Event</span>
-                <CommonSelect
+                <MuiSelect
                   className="dashboardPage-eventSelect"
+                  variant="outlined"
                   value={selectedEventId}
-                  onChange={(e) => setSelectedEventId(e.target.value)}
-                  placeholder="Active Event (Default)"
-                  options={eventOptions}
-                />
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      setSelectedEventId(e.target.value);
+                      isManualSelection.current = true;
+                    } else {
+                      isManualSelection.current = false;
+                    }
+                    setEventClockVersion((version) => version + 1);
+                  }}
+                  displayEmpty
+                  renderValue={(value) => {
+                    const selectedEvent = eventOptions.find(
+                      (option) => option.value === value
+                    );
+                    if (!selectedEvent) return "No Active Event";
+
+                    return (
+                      <>
+                        {selectedEvent.title}
+                        {selectedEvent.expired && (
+                          <Box
+                            component="span"
+                            sx={{ color: "error.main", fontWeight: 600 }}
+                          >
+                            {" "}(Expired)
+                          </Box>
+                        )}
+                      </>
+                    );
+                  }}
+                >
+                  <MenuItem value="">No Active Event</MenuItem>
+                  {eventOptions.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.title}
+                      {option.expired && (
+                        <Box
+                          component="span"
+                          sx={{ color: "error.main", fontWeight: 600 }}
+                        >
+                          {" "}(Expired)
+                        </Box>
+                      )}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
               </div>
             )}
           </div>
@@ -290,9 +499,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="dashboardPage-body">
-            {error && (
+            {dashboardError && (
               <div className="dashboardErrorBar">
-                <span className="dashboardError">{error}</span>
+                <span className="dashboardError">{dashboardError}</span>
                 <button type="button" className="dashboardRetryBtn" onClick={handleRetry}>
                   Retry
                 </button>

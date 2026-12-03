@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import "../assets/CSS/TicketType.css";
@@ -12,6 +12,42 @@ import { clearTicketTypeState } from "../redux/ticketType/ticketTypeSlice";
 import usePermissions from "../hooks/usePermissions";
 import { getTicketTypeEventsApi } from "../services/ticketTypeService";
 import { getApiErrorMessage } from "../utilits/apiError";
+
+const LAST_TICKET_EVENT_KEY = "lastTicketTypeEventId";
+
+const getSafeEventReturnPath = (path) => {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
+    return "/event";
+  }
+
+  const pathname = path.split(/[?#]/, 1)[0];
+  return pathname === "/event" || /^\/view-event\/[^/]+$/.test(pathname)
+    ? path
+    : "/event";
+};
+
+const getNewestActiveTicketEvent = (events) => {
+  const activeEvents = events.filter((event) => event.isActive === true);
+  if (activeEvents.length === 1) return activeEvents[0];
+  if (activeEvents.length === 0) return null;
+
+  const eventsByStartDate = activeEvents
+    .map((event) => ({
+      event,
+      startTime: new Date(event.startDateTime).getTime(),
+    }))
+    .filter(({ startTime }) => Number.isFinite(startTime))
+    .sort((a, b) => b.startTime - a.startTime);
+
+  if (
+    eventsByStartDate.length !== activeEvents.length ||
+    eventsByStartDate[0].startTime === eventsByStartDate[1].startTime
+  ) {
+    return null;
+  }
+
+  return eventsByStartDate[0].event;
+};
 
 // Shown in place of the table rows when there is no ticket type data to
 // display (rows.length === 0) — see the "No ticket types found" branch
@@ -36,8 +72,10 @@ const TicketType = () => {
   const canDelete = can("delete ticketType");
   const { eventId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const eventName = location.state?.eventName || "";
+  const backPath = getSafeEventReturnPath(location.state?.from);
   const [ticketEvents, setTicketEvents] = useState([]);
   const [ticketEventsLoading, setTicketEventsLoading] = useState(true);
   const [ticketEventsError, setTicketEventsError] = useState(null);
@@ -112,6 +150,12 @@ const TicketType = () => {
   // Event's actual startDateTime/endDateTime, fetched via the existing getEventById.
   const eventDetails = ticketEvents.find((event) => event._id === eventId);
   const eventDetailsLoading = ticketEventsLoading;
+  const lastTicketEventId = sessionStorage.getItem(LAST_TICKET_EVENT_KEY);
+  const lastTicketEvent = ticketEvents.find((event) => event._id === lastTicketEventId);
+  const defaultTicketEvent =
+    lastTicketEvent ||
+    getNewestActiveTicketEvent(ticketEvents) ||
+    (ticketEvents.length === 1 ? ticketEvents[0] : null);
 
   // state.event.event is shared app-wide; guard against a stale, different
   // event's data still being in the store while this one is loading.
@@ -121,6 +165,30 @@ const TicketType = () => {
   const eventTitle = eventName || (isCurrentEventLoaded ? eventDetails.title : "") || "";
   const eventStartDate = isCurrentEventLoaded ? eventDetails.startDateTime : null;
   const eventEndDate = isCurrentEventLoaded ? eventDetails.endDateTime : null;
+
+  useEffect(() => {
+    if (!eventId) {
+      if (ticketEventsLoading || ticketEventsError || !defaultTicketEvent?._id) return;
+
+      navigate(`/ticket-type/${defaultTicketEvent._id}`, {
+        replace: true,
+        state: { eventName: defaultTicketEvent.title },
+      });
+      return;
+    }
+
+    if (isCurrentEventLoaded) {
+      sessionStorage.setItem(LAST_TICKET_EVENT_KEY, eventDetails._id);
+    }
+  }, [
+    defaultTicketEvent,
+    eventDetails,
+    eventId,
+    isCurrentEventLoaded,
+    navigate,
+    ticketEventsError,
+    ticketEventsLoading,
+  ]);
 
   // ================= FETCH ON PAGE LOAD =================
   useEffect(() => {
@@ -227,6 +295,22 @@ const TicketType = () => {
   };
 
   if (!eventId) {
+    if (ticketEventsLoading || defaultTicketEvent) {
+      return (
+        <div className="ticketType__layout">
+          <Sidebar />
+          <div className="ticketType__main">
+            <Header title="Ticket Type" />
+            <div className="ticketType__page">
+              <p role="status">
+                {ticketEventsLoading ? "Loading events..." : "Opening ticket types..."}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="ticketType__layout">
         <Sidebar />
@@ -301,7 +385,7 @@ const TicketType = () => {
             )}
           </div>
 
-          <Link to="/ticket-management" className="ticketType__backLink">
+          <Link to={backPath} className="ticketType__backLink">
             <span className="ticketType__backArrow">&#8592;</span> Back Page
           </Link>
 

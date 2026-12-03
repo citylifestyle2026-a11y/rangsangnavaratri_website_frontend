@@ -45,18 +45,10 @@ const menuItems = [
     ],
   },
   {
-    label: 'Event Management',
+    label: 'Event',
     icon: <BsCalendarEventFill />,
-    submenu: [
-      { label: 'Events', path: '/event', access: ACCESS.event },
-      { label: 'Create Event', path: '/create-event', access: ACCESS.eventCreate },
-    ],
-  },
-  {
-    label: 'Ticket Management',
-    icon: <BsFillTicketFill />,
-    path: '/ticket-management',
-    access: ACCESS.ticketType,
+    path: '/event',
+    access: ACCESS.event,
   },
   {
     label: 'Booking',

@@ -28,6 +28,7 @@ import { formatDate } from "../utilits/DateFormat";
 import { formatINR } from "../utilits/currency";
 import { showError, showSuccess } from "../utilits/toast";
 import { getPaid, getPending, getStatus } from "../utilits/ledgerPayments";
+import useEventOptions from "../hooks/UseeventOptions";
 import "../assets/CSS/Ledger.css";
 
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
@@ -37,6 +38,13 @@ const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
 
 // Fields the list API can sort by. Other columns render a plain header.
 const SORTABLE_COLUMNS = ["name", "amount", "createdAt"];
+
+const getEntryEventName = (entry) => {
+  const event = entry?.eventId;
+  if (!event) return "Unassigned";
+  if (typeof event !== "object") return "Event unavailable";
+  return event.title || "Event unavailable";
+};
 
 /**
  * LedgerPage
@@ -61,6 +69,7 @@ export default function LedgerPage({ module }) {
 
   const { entries, tags, summary, loading, error, total, totalPages, limit } =
     useSelector((state) => state[module.sliceKey]);
+  const { events, loading: eventsLoading, error: eventsError } = useEventOptions();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -69,6 +78,7 @@ export default function LedgerPage({ module }) {
   const [search, setSearch] = useState("");
 
   const [tagFilter, setTagFilter] = useState("");
+  const [eventFilter, setEventFilter] = useState("");
 
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
@@ -109,6 +119,7 @@ export default function LedgerPage({ module }) {
         limit: rowsPerPage,
         search,
         tag: tagFilter || undefined,
+        eventId: eventFilter || undefined,
         sortBy,
         sortOrder,
       })
@@ -120,6 +131,7 @@ export default function LedgerPage({ module }) {
     rowsPerPage,
     search,
     tagFilter,
+    eventFilter,
     sortBy,
     sortOrder,
   ]);
@@ -132,6 +144,10 @@ export default function LedgerPage({ module }) {
   useEffect(() => {
     dispatch(module.thunks.getAllTags());
   }, [dispatch, module]);
+
+  useEffect(() => {
+    if (eventsError) showError(eventsError);
+  }, [eventsError]);
 
   // Close the row Action dropdown on outside click.
   const actionMenuRef = useRef(null);
@@ -299,6 +315,9 @@ export default function LedgerPage({ module }) {
       col("createdAt", "Date", {
         render: (entry) => formatDate(entry.date || entry.createdAt),
       }),
+      col("eventId", "Event", {
+        render: (entry) => getEntryEventName(entry),
+      }),
       col("tag", "Tag", {
         render: (entry) => {
           const tagName = getEntryTagName(entry);
@@ -430,6 +449,18 @@ export default function LedgerPage({ module }) {
     [tags]
   );
 
+  const eventOptions = useMemo(
+    () => events.map((event) => ({ value: event._id, label: event.title })),
+    [events]
+  );
+  const eventFilterOptions = useMemo(
+    () => [
+      { value: "unassigned", label: "Unassigned" },
+      ...eventOptions,
+    ],
+    [eventOptions]
+  );
+
   const escapeWrap = (onEscape, children) => (
     <div
       tabIndex={-1}
@@ -468,6 +499,9 @@ export default function LedgerPage({ module }) {
                 isEditMode={formModalMode === "edit"}
                 editData={selectedEntry}
                 onSaved={fetchEntries}
+                eventOptions={eventOptions}
+                eventsLoading={eventsLoading}
+                eventsError={eventsError}
               />
             )}
 
@@ -585,6 +619,18 @@ export default function LedgerPage({ module }) {
             }}
             placeholder="All Tags"
             options={tagOptions}
+          />
+
+          <CommonSelect
+            className="ledgerPage__rowsSelect ledgerPage__tagSelect"
+            value={eventFilter}
+            onChange={(e) => {
+              setEventFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="All Events"
+            options={eventFilterOptions}
+            loading={eventsLoading}
           />
 
           <CommonSearch

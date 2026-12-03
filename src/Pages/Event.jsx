@@ -433,6 +433,7 @@ const Event = () => {
                                     state={{
                                       eventName: event.title,
                                       eventId: event._id,
+                                      from: "/event",
                                     }}
                                   >
                                     <button
