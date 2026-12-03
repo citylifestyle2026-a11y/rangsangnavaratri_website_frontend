@@ -69,7 +69,11 @@ export default function LedgerPage({ module }) {
 
   const { entries, tags, summary, loading, error, total, totalPages, limit } =
     useSelector((state) => state[module.sliceKey]);
-  const { events, loading: eventsLoading, error: eventsError } = useEventOptions();
+  const { selectedEventId, loading: sharedEventsLoading } = useSelector(
+    (state) => state.event
+  );
+  const { events, loading: eventOptionsLoading, error: eventsError } = useEventOptions();
+  const eventsLoading = sharedEventsLoading || eventOptionsLoading;
 
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -78,7 +82,6 @@ export default function LedgerPage({ module }) {
   const [search, setSearch] = useState("");
 
   const [tagFilter, setTagFilter] = useState("");
-  const [eventFilter, setEventFilter] = useState("");
 
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
@@ -113,13 +116,14 @@ export default function LedgerPage({ module }) {
   }, [searchTerm]);
 
   const fetchEntries = useCallback(() => {
+    if (!selectedEventId) return;
     dispatch(
       module.thunks.getAllEntries({
         page: currentPage,
         limit: rowsPerPage,
         search,
         tag: tagFilter || undefined,
-        eventId: eventFilter || undefined,
+        eventId: selectedEventId,
         sortBy,
         sortOrder,
       })
@@ -131,7 +135,7 @@ export default function LedgerPage({ module }) {
     rowsPerPage,
     search,
     tagFilter,
-    eventFilter,
+    selectedEventId,
     sortBy,
     sortOrder,
   ]);
@@ -453,14 +457,6 @@ export default function LedgerPage({ module }) {
     () => events.map((event) => ({ value: event._id, label: event.title })),
     [events]
   );
-  const eventFilterOptions = useMemo(
-    () => [
-      { value: "unassigned", label: "Unassigned" },
-      ...eventOptions,
-    ],
-    [eventOptions]
-  );
-
   const escapeWrap = (onEscape, children) => (
     <div
       tabIndex={-1}
@@ -619,18 +615,6 @@ export default function LedgerPage({ module }) {
             }}
             placeholder="All Tags"
             options={tagOptions}
-          />
-
-          <CommonSelect
-            className="ledgerPage__rowsSelect ledgerPage__tagSelect"
-            value={eventFilter}
-            onChange={(e) => {
-              setEventFilter(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="All Events"
-            options={eventFilterOptions}
-            loading={eventsLoading}
           />
 
           <CommonSearch
