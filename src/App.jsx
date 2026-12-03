@@ -64,6 +64,15 @@ function App() {
     if (localStorage.getItem("token")) {
       dispatch(getProfile());
     }
+
+    const refreshProfile = () => {
+      if (localStorage.getItem("token")) {
+        dispatch(getProfile());
+      }
+    };
+
+    window.addEventListener("focus", refreshProfile);
+    return () => window.removeEventListener("focus", refreshProfile);
   }, [dispatch]);
 
   return (
@@ -122,6 +131,10 @@ function App() {
           <Route element={<ProtectedRoute {...ACCESS.event} />}>
             <Route path="/event" element={<Event />} />
             <Route path="/view-event/:id" element={<ViewEvent />} />
+          </Route>
+
+          <Route element={<ProtectedRoute {...ACCESS.ticketType} />}>
+            <Route path="/ticket-management" element={<TicketType />} />
           </Route>
 
           <Route element={<ProtectedRoute {...ACCESS.eventForm} />}>

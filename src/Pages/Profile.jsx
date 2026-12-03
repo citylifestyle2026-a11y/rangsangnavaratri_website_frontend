@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Alert, CircularProgress } from "@mui/material";
 import { HiOutlineUser, HiOutlineMail, HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 
 import DashboardLayout from "../Components/DashboardLayout";
 import EditProfileModal from "../Components/EditProfileModal";
-import { getProfile, resetPassword, resetPasswordState } from "../redux/auth/authSlice";
+import { resetPassword, resetPasswordState } from "../redux/auth/authSlice";
 import "../assets/CSS/Profile.css";
 import { Link } from "react-router-dom";
+import { getRoleName } from "../utilits/permissions";
 
 // Same symbol rule already used by the backend's resetPasswordValidation,
 // mirrored here for instant feedback.
@@ -30,12 +31,6 @@ export default function Profile() {
   const resetPasswordLoading = useSelector((state) => state.auth.resetPasswordLoading);
   const resetPasswordError = useSelector((state) => state.auth.resetPasswordError);
   const resetPasswordSuccess = useSelector((state) => state.auth.resetPasswordSuccess);
-
-  // Fetch the real Admin profile on load / on refresh — backend stays
-  // the source of truth, we never rely on stale Redux data alone.
-  useEffect(() => {
-    dispatch(getProfile());
-  }, [dispatch]);
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
@@ -120,9 +115,10 @@ export default function Profile() {
   )}&background=17a2b8&color=fff&bold=true`;
 
   const avatarUrl = profile?.profileImage || LOGO_AVATAR;
+  const roleName = getRoleName(profile) || "—";
 
   // ===== Loading state =====
-  if (!profile && profileLoading) {
+  if (profileLoading) {
     return (
       <DashboardLayout title="Profile">
         <div className="profileStateWrap">
@@ -175,7 +171,7 @@ export default function Profile() {
           <div className="profileSummaryMeta">
             <span className="metaItem">
               <HiOutlineUser />
-              {profile.role}
+              {roleName}
             </span>
             <span className="metaItem">
               <HiOutlineMail />
@@ -210,7 +206,7 @@ export default function Profile() {
             <span className="detailLabel">
               Role <HiOutlineUser className="detailLabelIcon" />
             </span>
-            <span className="detailValue">{profile.role}</span>
+            <span className="detailValue">{roleName}</span>
           </div>
         </div>
       </section>
@@ -376,7 +372,7 @@ export default function Profile() {
             name: profile.name,
             email: profile.email,
             mobile: profile.mobile,
-            role: profile.role,
+            role: roleName,
             avatar: avatarUrl,
           }}
           onClose={() => setIsEditOpen(false)}

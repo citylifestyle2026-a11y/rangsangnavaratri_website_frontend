@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useNavigate, useLocation } from "react-router-dom";
 import {
   FaArrowLeft,
   FaPlus,
@@ -16,6 +16,7 @@ import "../assets/CSS/RichTextEditor.css";
 import "../assets/CSS/CreateEvent.css";
 import Sidebar from '../Components/Sidebar';
 import Header from "../Components/Header";
+import usePermissions from "../hooks/usePermissions";
 
 // Module-level constants — created once, not on every render.
 const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
@@ -234,6 +235,7 @@ export default function CreateEvent() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const { can, landingPath } = usePermissions();
   const { loading, error, success, message } = useSelector((state) => state.event);
 
   // This page is reused for both Create and Edit — no /edit-event/:id or
@@ -241,6 +243,7 @@ export default function CreateEvent() {
   // Event.jsx navigated here with an eventId in location.state.
   const eventId = location.state?.eventId || null;
   const isEditMode = Boolean(eventId);
+  const canSubmit = isEditMode ? can("update event") : can("create event");
 
   // True only while the initial getEventById fetch (to populate the form)
   // is in flight. Kept separate from the shared `loading` flag in the
@@ -544,14 +547,14 @@ export default function CreateEvent() {
   }, []);
 
   const handleClose = useCallback(() => {
-    navigate("/event");
-  }, [navigate]);
+    navigate(can("read event") ? "/event" : "/no-access");
+  }, [can, navigate]);
 
   // Builds the multipart payload expected by createEventApi and dispatches
   // the existing Service -> Thunk -> Slice flow. Validation runs first so we
   // never construct FormData (or hit the network) for an invalid submission.
   const handleSubmit = useCallback(async () => {
-    if (loading) return; // guards against duplicate submits while a request is in flight
+    if (!canSubmit || loading) return;
 
     const errors = {};
 
@@ -634,7 +637,7 @@ export default function CreateEvent() {
     } else {
       dispatch(createEvent(payload));
     }
-  }, [loading, formData, uploadedImage, dispatch, isEditMode, eventId]);
+  }, [canSubmit, loading, formData, uploadedImage, dispatch, isEditMode, eventId]);
 
   // Derived from the `nowLocalDateTime` state so it stays in sync with
   // whatever the pickers were last refreshed to (see openDateTimePicker /
@@ -645,6 +648,10 @@ export default function CreateEvent() {
       : nowLocalDateTime;
 
   const pageTitle = isEditMode ? "Edit Event" : "Create Event";
+
+  if (!canSubmit) {
+    return <Navigate to={landingPath()} replace state={null} />;
+  }
 
   return (
     <div className="Event__page appPage">

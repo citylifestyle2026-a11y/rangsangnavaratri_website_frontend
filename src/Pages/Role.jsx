@@ -103,7 +103,7 @@ export default function Role() {
 
   // ---------- delete ----------
   const handleDeleteConfirm = async () => {
-    if (!deleteTarget || deleting) return;
+    if (!canDelete || !deleteTarget || deleting) return;
     setDeleting(true);
     try {
       const label = deleteTarget.bulk
@@ -235,7 +235,7 @@ export default function Role() {
       headerTitle="Role"
       outsideMainArea={
         <>
-          {formModal && (
+          {formModal && (formModal.role ? canUpdate : canCreate) && (
             <CreateRoleModal
               selectedRole={formModal.role}
               isEditMode={Boolean(formModal.role)}
@@ -256,7 +256,7 @@ export default function Role() {
             />
           )}
 
-          {deleteTarget && (
+          {deleteTarget && canDelete && (
             <DeleteRoleModal
               roleName={
                 deleteTarget.bulk

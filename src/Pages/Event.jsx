@@ -89,7 +89,7 @@ const Event = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [openActionId, setOpenActionId] = useState(null);
   const [actionMenuPos, setActionMenuPos] = useState(null);
-  // Holds { id, title } of the event awaiting admin-credential
+  // Holds { id, title } of the event awaiting account-credential
   // confirmation (Step 4's secure delete). Null = modal closed.
   const [deleteTarget, setDeleteTarget] = useState(null);
   const dispatch = useDispatch();
@@ -433,6 +433,7 @@ const Event = () => {
                                     state={{
                                       eventName: event.title,
                                       eventId: event._id,
+                                      from: "/event",
                                     }}
                                   >
                                     <button

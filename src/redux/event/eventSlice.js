@@ -11,6 +11,13 @@ import {
 const initialState = {
   event: null,
   events: [],
+  selectedEventId: (() => {
+    try {
+      return localStorage.getItem("selectedEventId") || "";
+    } catch {
+      return "";
+    }
+  })(),
 
   total: 0,
   page: 1,
@@ -46,6 +53,20 @@ const eventSlice = createSlice({
       state.error = null;
       state.success = false;
       state.message = "";
+    },
+    setSelectedEventId: (state, action) => {
+      const eventId =
+        typeof action.payload === "string" ? action.payload : "";
+      state.selectedEventId = eventId;
+      try {
+        if (eventId) {
+          localStorage.setItem("selectedEventId", eventId);
+        } else {
+          localStorage.removeItem("selectedEventId");
+        }
+      } catch {
+        // Selection still works for the current session if storage is unavailable.
+      }
     },
   },
 
@@ -90,6 +111,17 @@ const eventSlice = createSlice({
         state.loading = false;
 
         state.events = action.payload.data;
+        if (
+          state.selectedEventId &&
+          !state.events.some((event) => event._id === state.selectedEventId)
+        ) {
+          state.selectedEventId = "";
+          try {
+            localStorage.removeItem("selectedEventId");
+          } catch {
+            // Selection still works for the current session if storage is unavailable.
+          }
+        }
 
         state.total = action.payload.pagination.total;
         state.page = action.payload.pagination.page;
@@ -175,7 +207,7 @@ const eventSlice = createSlice({
   },
 });
 
-export const { clearEventState } = eventSlice.actions;
+export const { clearEventState, setSelectedEventId } = eventSlice.actions;
 
 // Mirror qrSlice's selectCheckInSuccess: small primitive selectors other
 // pages can subscribe to without importing the whole event slice's shape.

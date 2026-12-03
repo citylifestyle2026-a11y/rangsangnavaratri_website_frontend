@@ -45,7 +45,7 @@ const menuItems = [
     ],
   },
   {
-    label: 'Add Event',
+    label: 'Event',
     icon: <BsCalendarEventFill />,
     path: '/event',
     access: ACCESS.event,
@@ -87,22 +87,23 @@ const menuItems = [
 export default function Sidebar() {
   const location = useLocation();
 
-  // What the logged-in person may open. Comes from their Role's
-  // permissions (live profile first, login cache as fallback); Admin sees
-  // everything. See hooks/usePermissions.js.
-  const { allows } = usePermissions();
+  // What the logged-in person may open. Comes from the fresh server profile;
+  // Admin sees everything. See hooks/usePermissions.js.
+  const { allows, ready } = usePermissions();
 
   // Keep only the menu links this person has access to, and drop a
   // submenu parent whose links are all hidden.
-  const visibleMenuItems = menuItems
-    .map((item) =>
-      item.submenu
-        ? { ...item, submenu: item.submenu.filter((sub) => allows(sub.access)) }
-        : item
-    )
-    .filter((item) =>
-      item.submenu ? item.submenu.length > 0 : allows(item.access)
-    );
+  const visibleMenuItems = ready
+    ? menuItems
+        .map((item) =>
+          item.submenu
+            ? { ...item, submenu: item.submenu.filter((sub) => allows(sub.access)) }
+            : item
+        )
+        .filter((item) =>
+          item.submenu ? item.submenu.length > 0 : allows(item.access)
+        )
+    : [];
 
   const [isOpen, setIsOpen] = useState(false);
   const [expandedMenu, setExpandedMenu] = useState(null);

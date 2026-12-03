@@ -63,22 +63,30 @@
 }
 
 .dashboardPage-eventSelect {
-  padding: 10px 14px;
-  border: 1px solid #e9eaee;
-  border-radius: 8px;
+  min-width: 220px;
   font-size: 13.5px;
   font-weight: 500;
   color: #1b2a4e;
   background-color: #ffffff;
-  outline: none;
-  cursor: pointer;
-  min-width: 220px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dashboardPage-eventSelect:focus {
-  border-color: var(--admin-accent);
+.dashboardPage-eventSelect .MuiSelect-select {
+  padding: 10px 36px 10px 14px;
+}
+
+.dashboardPage-eventSelect .MuiOutlinedInput-notchedOutline {
+  border-color: #e9eaee;
+  border-radius: 8px;
+}
+
+.dashboardPage-eventSelect.Mui-focused {
+  outline: none;
   box-shadow: 0 0 0 4px var(--admin-focus-ring);
+}
+
+.dashboardPage-eventSelect.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--admin-accent);
 }
 
 .banner {

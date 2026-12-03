@@ -19,6 +19,67 @@
   gap: 16px;
 }
 
+.headerEventSelect {
+  height: 42px;
+  min-width: 220px;
+  max-width: 260px;
+  background: #ffffff;
+  color: #1b2a4e;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.headerEventSelect .MuiSelect-select {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 9px 36px 9px 12px;
+}
+
+.headerEventSelect .MuiOutlinedInput-notchedOutline {
+  border-color: #e2e5ea;
+  border-radius: 8px;
+}
+
+.headerEventSelect.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--admin-accent);
+}
+
+.headerEventValue,
+.headerEventMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.headerEventName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.headerEventBadge {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.headerEventBadge.active {
+  color: #14804a;
+  background: #eaf7ef;
+}
+
+.headerEventBadge.expired {
+  color: #c62828;
+  background: #fdecec;
+}
+
 .scanQrButton {
   height: 42px;
   padding: 0 18px;
@@ -138,4 +199,24 @@
     justify-content:center;
   }
 
+  .headerEventSelect{
+    min-width:160px;
+    max-width:180px;
+  }
+
+}
+
+@media (max-width:640px){
+  .headerEventSelect{
+    min-width:130px;
+    max-width:140px;
+  }
+
+  .headerEventBadge{
+    display:none;
+  }
+
+  .headerRight{
+    gap:8px;
+  }
 }

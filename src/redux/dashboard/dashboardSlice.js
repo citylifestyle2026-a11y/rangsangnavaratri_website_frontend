@@ -5,6 +5,7 @@ const initialState = {
   dashboardData: null,
   loading: false,
   error: null,
+  currentRequestId: null,
 };
 
 const dashboardSlice = createSlice({
@@ -17,23 +18,30 @@ const dashboardSlice = createSlice({
       state.loading = false;
       state.error = null;
       state.dashboardData = null;
+      state.currentRequestId = null;
     },
   },
 
   extraReducers: (builder) => {
     // ================= GET DASHBOARD SUMMARY =================
     builder
-      .addCase(getDashboardSummary.pending, (state) => {
+      .addCase(getDashboardSummary.pending, (state, action) => {
         state.loading = true;
         state.error = null;
+        state.dashboardData = null;
+        state.currentRequestId = action.meta.requestId;
       })
       .addCase(getDashboardSummary.fulfilled, (state, action) => {
+        if (state.currentRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.dashboardData = action.payload.data;
+        state.currentRequestId = null;
       })
       .addCase(getDashboardSummary.rejected, (state, action) => {
+        if (state.currentRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.error = action.payload;
+        state.currentRequestId = null;
       });
   },
 });

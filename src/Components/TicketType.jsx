@@ -1,16 +1,53 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import "../assets/CSS/TicketType.css";
 import { deleteTicketType, getAllTicketTypes } from "../redux/ticketType/ticketTypeThunk";
-import { getEventById } from "../redux/event/eventThunk";
 import CreateTicketTypeModal from "./CreateTicketTypeModal";
 import { FaChevronLeft, FaChevronRight, FaChevronDown, FaSearch, FaSort } from "react-icons/fa";
 import Swal from "sweetalert2";
 import { clearTicketTypeState } from "../redux/ticketType/ticketTypeSlice";
 import usePermissions from "../hooks/usePermissions";
+import { getTicketTypeEventsApi } from "../services/ticketTypeService";
+import { getApiErrorMessage } from "../utilits/apiError";
+
+const LAST_TICKET_EVENT_KEY = "lastTicketTypeEventId";
+
+const getSafeEventReturnPath = (path) => {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
+    return "/event";
+  }
+
+  const pathname = path.split(/[?#]/, 1)[0];
+  return pathname === "/event" || /^\/view-event\/[^/]+$/.test(pathname)
+    ? path
+    : "/event";
+};
+
+const getNewestActiveTicketEvent = (events) => {
+  const activeEvents = events.filter((event) => event.isActive === true);
+  if (activeEvents.length === 1) return activeEvents[0];
+  if (activeEvents.length === 0) return null;
+
+  const eventsByStartDate = activeEvents
+    .map((event) => ({
+      event,
+      startTime: new Date(event.startDateTime).getTime(),
+    }))
+    .filter(({ startTime }) => Number.isFinite(startTime))
+    .sort((a, b) => b.startTime - a.startTime);
+
+  if (
+    eventsByStartDate.length !== activeEvents.length ||
+    eventsByStartDate[0].startTime === eventsByStartDate[1].startTime
+  ) {
+    return null;
+  }
+
+  return eventsByStartDate[0].event;
+};
 
 // Shown in place of the table rows when there is no ticket type data to
 // display (rows.length === 0) — see the "No ticket types found" branch
@@ -35,8 +72,39 @@ const TicketType = () => {
   const canDelete = can("delete ticketType");
   const { eventId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const eventName = location.state?.eventName || "";
+  const backPath = getSafeEventReturnPath(location.state?.from);
+  const [ticketEvents, setTicketEvents] = useState([]);
+  const [ticketEventsLoading, setTicketEventsLoading] = useState(true);
+  const [ticketEventsError, setTicketEventsError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getTicketTypeEventsApi()
+      .then((response) => {
+        if (!Array.isArray(response.events)) {
+          throw new Error("The server returned an invalid ticket event list.");
+        }
+        if (active) setTicketEvents(response.events);
+      })
+      .catch((error) => {
+        if (active) {
+          setTicketEventsError(
+            getApiErrorMessage(error, "Failed to load events for ticket management.")
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setTicketEventsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [search, setSearch] = useState("");
@@ -80,15 +148,14 @@ const TicketType = () => {
   // ================= EVENT DETAILS (for Allow Dates range restriction) =================
   // Ticket Type only had eventId/eventName before; the modal's calendar needs the
   // Event's actual startDateTime/endDateTime, fetched via the existing getEventById.
-  const { event: eventDetails, loading: eventDetailsLoading } = useSelector(
-    (state) => state.event
-  );
-
-  useEffect(() => {
-    if (eventId) {
-      dispatch(getEventById(eventId));
-    }
-  }, [dispatch, eventId]);
+  const eventDetails = ticketEvents.find((event) => event._id === eventId);
+  const eventDetailsLoading = ticketEventsLoading;
+  const lastTicketEventId = sessionStorage.getItem(LAST_TICKET_EVENT_KEY);
+  const lastTicketEvent = ticketEvents.find((event) => event._id === lastTicketEventId);
+  const defaultTicketEvent =
+    lastTicketEvent ||
+    getNewestActiveTicketEvent(ticketEvents) ||
+    (ticketEvents.length === 1 ? ticketEvents[0] : null);
 
   // state.event.event is shared app-wide; guard against a stale, different
   // event's data still being in the store while this one is loading.
@@ -99,8 +166,33 @@ const TicketType = () => {
   const eventStartDate = isCurrentEventLoaded ? eventDetails.startDateTime : null;
   const eventEndDate = isCurrentEventLoaded ? eventDetails.endDateTime : null;
 
+  useEffect(() => {
+    if (!eventId) {
+      if (ticketEventsLoading || ticketEventsError || !defaultTicketEvent?._id) return;
+
+      navigate(`/ticket-type/${defaultTicketEvent._id}`, {
+        replace: true,
+        state: { eventName: defaultTicketEvent.title },
+      });
+      return;
+    }
+
+    if (isCurrentEventLoaded) {
+      sessionStorage.setItem(LAST_TICKET_EVENT_KEY, eventDetails._id);
+    }
+  }, [
+    defaultTicketEvent,
+    eventDetails,
+    eventId,
+    isCurrentEventLoaded,
+    navigate,
+    ticketEventsError,
+    ticketEventsLoading,
+  ]);
+
   // ================= FETCH ON PAGE LOAD =================
   useEffect(() => {
+    if (!eventId) return;
     dispatch(
       getAllTicketTypes({
         eventId,
@@ -144,6 +236,7 @@ const TicketType = () => {
   const rows = ticketTypes || [];
 
   const openCreateModal = () => {
+    if (!canCreate) return;
     setOpenActionId(null);
     setIsEditMode(false);
     setSelectedTicketType(null);
@@ -151,6 +244,7 @@ const TicketType = () => {
   };
 
   const openEditModal = (ticket) => {
+    if (!canUpdate) return;
     setIsEditMode(true);
     setSelectedTicketType(ticket);
     setIsModalOpen(true);
@@ -164,6 +258,7 @@ const TicketType = () => {
 
   // delete modal
   const handleDelete = async (ticket) => {
+    if (!canDelete) return;
     const result = await Swal.fire({
       title: "Are you sure?",
       text: `You want to delete "${ticket.ticketName}"?`,
@@ -198,6 +293,67 @@ const TicketType = () => {
       });
     }
   };
+
+  if (!eventId) {
+    if (ticketEventsLoading || defaultTicketEvent) {
+      return (
+        <div className="ticketType__layout">
+          <Sidebar />
+          <div className="ticketType__main">
+            <Header title="Ticket Type" />
+            <div className="ticketType__page">
+              <p role="status">
+                {ticketEventsLoading ? "Loading events..." : "Opening ticket types..."}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="ticketType__layout">
+        <Sidebar />
+        <div className="ticketType__main">
+          <Header title="Ticket Management" />
+          <div className="ticketType__page">
+            <div className="ticketType__topRow">
+              <div className="ticketType__titleBlock">
+                <h1 className="ticketType__title">Ticket Management</h1>
+                <p className="ticketType__eventHelp">
+                  Select an event to view and manage its ticket types.
+                </p>
+              </div>
+            </div>
+
+            {ticketEventsLoading && <p>Loading events...</p>}
+            {!ticketEventsLoading && ticketEventsError && (
+              <p className="ticketType__eventError" role="alert">{ticketEventsError}</p>
+            )}
+            {!ticketEventsLoading && !ticketEventsError && ticketEvents.length === 0 && (
+              <p>No events are available for ticket management.</p>
+            )}
+            {!ticketEventsLoading && !ticketEventsError && ticketEvents.length > 0 && (
+              <div className="ticketType__eventGrid">
+                {ticketEvents.map((event) => (
+                  <Link
+                    key={event._id}
+                    to={`/ticket-type/${event._id}`}
+                    state={{ eventName: event.title }}
+                    className="ticketType__eventCard"
+                  >
+                    <strong>{event.title}</strong>
+                    <span>Manage ticket types</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="ticketType__layout">
       <Sidebar />
@@ -229,7 +385,7 @@ const TicketType = () => {
             )}
           </div>
 
-          <Link to="/event" className="ticketType__backLink">
+          <Link to={backPath} className="ticketType__backLink">
             <span className="ticketType__backArrow">&#8592;</span> Back Page
           </Link>
 
@@ -447,7 +603,7 @@ const TicketType = () => {
       </div>
 
       <CreateTicketTypeModal
-        isOpen={isModalOpen}
+        isOpen={isModalOpen && (isEditMode ? canUpdate : canCreate)}
         onClose={closeModal}
         eventId={eventId}
         eventName={eventTitle}

@@ -1,38 +1,26 @@
-import React, { useEffect, useMemo, useCallback, useState } from "react";
+import React, { useEffect, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Sidebar from "../Components/Sidebar";
 import Header from "../Components/Header";
 import DashboardCard from "../Components/DashboardCard";
-import CommonSelect from "../Components/CommonSelect";
 import { getDashboardSummary } from "../redux/dashboard/dashboardThunk";
 import { clearDashboardState } from "../redux/dashboard/dashboardSlice";
-import { getAllEvents } from "../redux/event/eventThunk";
+import usePermissions from "../hooks/usePermissions";
 import '../assets/CSS/DashboardPage.css';
 
 export default function DashboardPage() {
   const dispatch = useDispatch();
+  const { can } = usePermissions();
+  const canReadEvents = can("read event");
   const { dashboardData, loading, error } = useSelector((state) => state.dashboard);
-  // Every non-deleted event (active AND inactive/expired) — same source
-  // Booking.jsx already uses for its own Event filter — powers the
-  // dashboard's own Event selector below.
-  const { events } = useSelector((state) => state.event);
-
-  // "" = default (currently active event, or the most recently expired
-  // one if nothing is running — resolved server-side). Any other value
-  // is a specific event id, active or inactive/expired, chosen by the
-  // admin — its own data is shown on its own, never combined with any
-  // other event's numbers.
-  const [selectedEventId, setSelectedEventId] = useState("");
+  const { selectedEventId, loading: eventsLoading, error: eventsError } =
+    useSelector((state) => state.event);
 
   useEffect(() => {
-    dispatch(getAllEvents({ page: 1, limit: 1000, search: "" }));
-  }, [dispatch]);
-
-  // Applies immediately on selection — no separate "Search"/"Apply"
-  // step needed to see the chosen event's dashboard data.
-  useEffect(() => {
-    dispatch(getDashboardSummary(selectedEventId || undefined));
-  }, [dispatch, selectedEventId]);
+    dispatch(clearDashboardState());
+    if (!canReadEvents || eventsLoading || !selectedEventId) return;
+    dispatch(getDashboardSummary(selectedEventId));
+  }, [dispatch, selectedEventId, canReadEvents, eventsLoading]);
 
   useEffect(() => {
     return () => {
@@ -42,83 +30,12 @@ export default function DashboardPage() {
 
   const handleRetry = useCallback(() => {
     dispatch(clearDashboardState());
-    dispatch(getDashboardSummary(selectedEventId || undefined));
-  }, [dispatch, selectedEventId]);
-
-  // Only ever lists ACTIVE events (isActive === true) — same rule
-  // Booking.jsx's own Event filter already uses. An event manually
-  // marked Inactive by the Admin is intentionally left out of this
-  // dropdown entirely. This is independent of time-based expiry: an
-  // expired-but-still-isActive event (the normal case — expiry never
-  // flips isActive on its own) remains selectable here.
-  const eventOptions = useMemo(
-    () =>
-      (events || [])
-        .filter((event) => event.isActive === true)
-        .map((event) => ({
-          value: event._id,
-          label: event.title,
-        })),
-    [events]
-  );
+    if (canReadEvents && selectedEventId) {
+      dispatch(getDashboardSummary(selectedEventId));
+    }
+  }, [dispatch, selectedEventId, canReadEvents]);
 
   const activeEvent = dashboardData?.activeEvent;
-  const activeEventEndDateTime = activeEvent?.endDateTime;
-
-  // Auto-refetch once the active event's own endDateTime is reached, so
-  // Active -> Inactive/Expired shows up without a manual refresh.
-  //
-  // Single, self-contained effect — no separate hook file, no
-  // ref-wrapped callback. `dispatch` from useDispatch() is already
-  // referentially stable, so there's nothing here that needs a ref to
-  // stay fresh; the only dependency that matters is the event's own
-  // end time.
-  useEffect(() => {
-    if (!activeEventEndDateTime) return;
-
-    const endTime = new Date(activeEventEndDateTime).getTime();
-    if (Number.isNaN(endTime)) return;
-
-    let hasFired = false;
-    const refetch = () => {
-      if (hasFired) return;
-      hasFired = true;
-      dispatch(getDashboardSummary(selectedEventId || undefined));
-    };
-
-    const msRemaining = endTime - Date.now();
-
-    if (msRemaining <= 0) {
-      // Already past expiry by the time this effect ran (e.g. the tab
-      // was backgrounded through the expiry moment) — refetch now.
-      refetch();
-      return;
-    }
-
-    // setTimeout's delay is stored as a 32-bit signed int; anything
-    // past ~24.8 days overflows and fires almost immediately. Clamping
-    // means a far-future endDateTime schedules a safe recheck instead.
-    const MAX_TIMEOUT_MS = 2147483647;
-    const timerId = window.setTimeout(
-      refetch,
-      Math.min(msRemaining, MAX_TIMEOUT_MS)
-    );
-
-    // Fallback: if the tab was backgrounded and the timer's actual fire
-    // time drifted (browsers throttle timers in inactive tabs), catch
-    // up as soon as the tab becomes visible again.
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && Date.now() >= endTime) {
-        refetch();
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.clearTimeout(timerId);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [activeEventEndDateTime, dispatch, selectedEventId]);
 
   // The overall stat counts from dashboard.service.js's
   // getDashboardCounts(). Each is a single number — the backend doesn't
@@ -244,13 +161,16 @@ export default function DashboardPage() {
     [dashboardData]
   );
 
-  const bookingIncome = dashboardData?.totalPassAmount || 0;
-  const otherIncome = dashboardData?.totalIncome || 0;
-  const totalExpense = dashboardData?.totalExpense || 0;
-  const balance = bookingIncome + otherIncome - totalExpense;
+  const bookingIncome = dashboardData?.bookingIncome ?? 0;
+  const otherIncome = dashboardData?.income ?? dashboardData?.totalIncome ?? 0;
+  const totalExpense = dashboardData?.expense ?? dashboardData?.totalExpense ?? 0;
+  const balance = otherIncome + bookingIncome - totalExpense;
 
-  const showSkeleton = loading && !dashboardData;
-  const showBody = !showSkeleton && !(error && !dashboardData);
+  const dashboardError = error || (canReadEvents ? eventsError : null);
+  const showSkeleton =
+    (loading && !dashboardData) ||
+    (canReadEvents && (eventsLoading || !selectedEventId));
+  const showBody = !showSkeleton && !(dashboardError && !dashboardData);
 
   return (
     <div className="dashboardPage appPage">
@@ -266,16 +186,6 @@ export default function DashboardPage() {
               <p className="pageSubtitle" style={{ margin: 0 }}>Dashboard</p>
             </div>
 
-            <div className="dashboardPage-eventSelectWrap">
-              <span className="dashboardPage-eventSelectLabel">Event</span>
-              <CommonSelect
-                className="dashboardPage-eventSelect"
-                value={selectedEventId}
-                onChange={(e) => setSelectedEventId(e.target.value)}
-                placeholder="Active Event (Default)"
-                options={eventOptions}
-              />
-            </div>
           </div>
 
           {/* Red event banner */}
@@ -284,9 +194,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="dashboardPage-body">
-            {error && (
+            {dashboardError && (
               <div className="dashboardErrorBar">
-                <span className="dashboardError">{error}</span>
+                <span className="dashboardError">{dashboardError}</span>
                 <button type="button" className="dashboardRetryBtn" onClick={handleRetry}>
                   Retry
                 </button>

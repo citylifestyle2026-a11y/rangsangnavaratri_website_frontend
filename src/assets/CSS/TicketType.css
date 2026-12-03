@@ -449,6 +449,46 @@
   color: #9aa1ac;
 }
 
+.ticketType__eventHelp {
+  margin: 0;
+  color: var(--admin-text-muted);
+}
+
+.ticketType__eventError {
+  color: #dc3545;
+}
+
+.ticketType__eventGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.ticketType__eventCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  color: var(--admin-text);
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ticketType__eventCard:hover,
+.ticketType__eventCard:focus-visible {
+  border-color: var(--admin-accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.ticketType__eventCard span {
+  color: var(--admin-text-muted);
+  font-size: 13px;
+}
+
 /* ==========================================================================
    Responsive rules
    ========================================================================== */
