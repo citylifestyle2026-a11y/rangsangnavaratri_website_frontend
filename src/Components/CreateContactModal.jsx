@@ -11,7 +11,7 @@ import {
   toLocalMobileNumber,
 } from "../utilits/mobileNumber";
 
-// Same mobile rule as CreateUserModal.jsx/EditAdminModal.jsx's `mobile`
+// Same mobile rule as CreateStaffModal.jsx/EditAdminModal.jsx's `mobile`
 // field: 10 digits, with or without 91 / +91 in front (see
 // utilits/mobileNumber.js). The number is always sent as 10 digits.
 const isValidWhatsappNumber = (value) => isValidMobileNumber(value);
@@ -385,7 +385,7 @@ export default function CreateContactModal({
       }
 
       // Refetch using the list's actual current page/limit/search/sort/
-      // filters — same reasoning as CreateUserModal.jsx's post-save
+      // filters — same reasoning as CreateStaffModal.jsx's post-save
       // refetch, so the change is visible immediately without relying on
       // some unrelated state change to re-trigger ContactList's own fetch
       // effect.

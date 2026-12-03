@@ -185,8 +185,8 @@
 }
 
 /* ===== Action Dropdown (adminAction__ prefix) =====
-   Identical design to Pages/User.jsx's userAction__* dropdown (see
-   User.css) — same wrapper/button/menu/item structure and styling,
+   Identical design to Pages/Staff.jsx's staffAction__* dropdown (see
+   Staff.css) — same wrapper/button/menu/item structure and styling,
    just scoped under a separate prefix since this is a different page. */
 
 .adminAction__wrapper {

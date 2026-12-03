@@ -14,7 +14,7 @@
     .appCard        white card (filter card / table card)
 
   Specificity note: selectors are intentionally a little more specific
-  than the old per-page rules (e.g. `.userPage__content`) so this file wins
+  than the old per-page rules (e.g. `.staffPage__content`) so this file wins
   regardless of CSS import order, without using !important.
 */
 

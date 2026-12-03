@@ -118,7 +118,7 @@ export default function CreateAdminModal({ onClose }) {
       showSuccess("Admin created successfully");
 
       // Refresh the list so the new admin appears immediately, same
-      // belt-and-braces refetch pattern EditAdminModal/CreateUserModal use.
+      // belt-and-braces refetch pattern EditAdminModal/CreateStaffModal use.
       dispatch(getAllAdmins());
 
       dispatch(clearAdminState());

@@ -6,7 +6,7 @@ import Header from "./Header";
  * ------------------------------------------------------------------
  * A generic, presentation-only page skeleton used to remove the
  * duplicated "Sidebar + Header + content wrapper" structure that was
- * identical (structurally) across the User, Event, Booking and Entry
+ * identical (structurally) across the Staff, Event, Booking and Entry
  * Report pages — each page just used its own className and header
  * title.
  *
@@ -21,7 +21,7 @@ import Header from "./Header";
  *
  * `outsideMainArea` is an optional extra slot for content that a page
  * renders as a sibling of the Sidebar+Header+content area but still
- * inside the outer page wrapper — this preserves User's existing
+ * inside the outer page wrapper — this preserves Staff's existing
  * structure, where its two modals sit outside `mainAreaClassName`
  * but inside `pageClassName`, without forcing that content to move
  * into the content wrapper (which would change existing structure).

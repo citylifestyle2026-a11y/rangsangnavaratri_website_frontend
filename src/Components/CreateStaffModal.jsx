@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FaTimes, FaPencilAlt, FaUser } from "react-icons/fa";
 import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
-import { createUser, updateUser, getUsers } from "../redux/user/userThunk";
-import { clearUserState } from "../redux/user/userSlice";
-import "../assets/CSS/CreateUserModal.css";
+import { createStaff, updateStaff, fetchStaff } from "../redux/staff/staffThunk";
+import { clearStaffState } from "../redux/staff/staffSlice";
+import "../assets/CSS/CreateStaffModal.css";
 import { showError, showSuccess } from "../utilits/toast";
 import { getErrorText } from "../utilits/apiError";
 import { getRolesApi } from "../services/roleService";
@@ -14,17 +14,17 @@ import {
   LOCAL_MOBILE_ERROR_MESSAGE,
 } from "../utilits/mobileNumber";
 
-const getAssignedRoleId = (user) => {
-  const assignedRole = user?.roleId ?? user?.role;
+const getAssignedRoleId = (staffMember) => {
+  const assignedRole = staffMember?.roleId ?? staffMember?.role;
   return typeof assignedRole === "object"
     ? assignedRole?._id || ""
     : assignedRole || "";
 };
 
-export default function CreateUserModal({
+export default function CreateStaffModal({
   onClose,
   isEditMode = false,
-  editUserData = null,
+  editStaffData = null,
   currentPage = 1,
   rowsPerPage = 10,
   search = "",
@@ -53,7 +53,7 @@ export default function CreateUserModal({
         if (active) {
           setRoleOptions(list);
           if (list.length === 0) {
-            setRoleLoadError("No roles are available. Create a role before adding a user.");
+            setRoleLoadError("No roles are available. Create a role before adding a staff member.");
           }
         }
       } catch (err) {
@@ -67,13 +67,13 @@ export default function CreateUserModal({
     };
   }, []);
 
-  const { loading, error } = useSelector((state) => state.user);
+  const { loading, error } = useSelector((state) => state.staff);
 
   const fileInputRef = useRef(null);
 
   const [profileImage, setProfileImage] = useState(
-    isEditMode && editUserData
-      ? editUserData.profileImage || null
+    isEditMode && editStaffData
+      ? editStaffData.profileImage || null
       : null
   );
 
@@ -95,24 +95,24 @@ export default function CreateUserModal({
   }, []);
 
   useEffect(() => {
-    dispatch(clearUserState());
+    dispatch(clearStaffState());
   }, [dispatch]);
 
   useEffect(() => {
-    if (isEditMode && editUserData) {
+    if (isEditMode && editStaffData) {
       setFormData({
-        name: editUserData.name || "",
-        mobile: editUserData.mobile || "",
+        name: editStaffData.name || "",
+        mobile: editStaffData.mobile || "",
         email:
-          editUserData.email === "-"
+          editStaffData.email === "-"
             ? ""
-            : editUserData.email || "",
-        role: getAssignedRoleId(editUserData),
+            : editStaffData.email || "",
+        role: getAssignedRoleId(editStaffData),
         password: "",
         confirmPassword: "",
       });
 
-      setProfileImage(editUserData.profileImage || null);
+      setProfileImage(editStaffData.profileImage || null);
       setImageFile(null);
     } else {
       setFormData({
@@ -127,7 +127,7 @@ export default function CreateUserModal({
       setProfileImage(null);
       setImageFile(null);
     }
-  }, [isEditMode, editUserData]);
+  }, [isEditMode, editStaffData]);
 
   // Upload Image
   const handleImageUpload = (e) => {
@@ -148,9 +148,9 @@ export default function CreateUserModal({
     }
 
     // ================= IMAGE SIZE LIMIT =================
-    // User profile photo: images up to 100 MB are now allowed, matching
+    // Staff profile photo: images up to 100 MB are now allowed, matching
     // the backend's upload limit (middlewares/upload.middleware.js —
-    // POST/PUT /api/user now uses the same 100 MB middleware as the
+    // POST/PUT /api/staff now uses the same 100 MB middleware as the
     // Registration photo uploads). Only files over 100 MB are rejected
     // here, before they're ever sent to the server.
     if (file.size > 100 * 1024 * 1024) {
@@ -267,34 +267,34 @@ export default function CreateUserModal({
     try {
       if (isEditMode) {
         await dispatch(
-          updateUser({
-            id: editUserData._id,
+          updateStaff({
+            id: editStaffData._id,
             data: payload,
           })
         ).unwrap();
 
-        showSuccess("User updated successfully");
+        showSuccess("Staff updated successfully");
       } else {
-        await dispatch(createUser(payload)).unwrap();
+        await dispatch(createStaff(payload)).unwrap();
 
-        showSuccess("User created successfully");
+        showSuccess("Staff created successfully");
       }
 
       // Refetch using the list's actual current page/limit/search instead
       // of relying on the list to somehow already reflect the change —
       // previously nothing refetched the list after create/edit, so a
-      // newly created or edited user would not appear until some other
+      // newly created or edited staff member would not appear until some other
       // state change (page, rows-per-page, or search) happened to
-      // re-trigger User.jsx's own fetch effect.
+      // re-trigger Staff.jsx's own fetch effect.
       dispatch(
-        getUsers({
+        fetchStaff({
           page: currentPage,
           limit: rowsPerPage,
           search,
         })
       );
 
-      dispatch(clearUserState());
+      dispatch(clearStaffState());
 
       onClose();
     } catch (err) {
@@ -302,10 +302,10 @@ export default function CreateUserModal({
     }
   };
   return (
-    <div className="Useroverlay" onClick={onClose}>
-      <div className="createUserModal" onClick={(e) => e.stopPropagation()}>
+    <div className="Staffoverlay" onClick={onClose}>
+      <div className="createStaffModal" onClick={(e) => e.stopPropagation()}>
         <div className="modalHeader">
-          <h2 className="modalTitle">{isEditMode ? "Edit User" : "Create User"}</h2>
+          <h2 className="modalTitle">{isEditMode ? "Edit Staff" : "Create Staff"}</h2>
           <button
             type="button"
             className="closeIconButton"
@@ -369,7 +369,7 @@ export default function CreateUserModal({
           </p>
         </div>
 
-        <div className="userFormGrid">
+        <div className="staffFormGrid">
           <div className="fieldGroup">
             <label className="fieldLabel">
               Name <span className="required">*</span>

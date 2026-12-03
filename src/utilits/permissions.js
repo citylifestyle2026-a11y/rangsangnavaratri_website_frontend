@@ -87,7 +87,7 @@ const LANDING_ORDER = [
   ["/ticket-management", ACCESS.ticketType],
   ["/crew", ACCESS.crew],
   ["/crew-categories", ACCESS.crewCategory],
-  ["/user", ACCESS.user],
+  ["/staff", ACCESS.user],
   ["/role", ACCESS.role],
   ["/permission", ACCESS.permission],
   ["/entry-report", ACCESS.entryReport],
@@ -138,3 +138,6 @@ export const buildAccess = (profile) => {
 
   return { role, isAdmin, can, allows, landingPath };
 };
+
+// Stored permission names stay unchanged; this only changes their UI label.
+export const permissionLabel = (name) => String(name ?? "").replace(/\buser\b/gi, "staff");

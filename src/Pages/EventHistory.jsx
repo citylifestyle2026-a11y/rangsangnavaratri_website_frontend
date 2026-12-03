@@ -11,7 +11,7 @@ import CommonTable from "../Components/CommonTable";
 import CommonEmptyState from "../Components/CommonEmptyState";
 import CommonPagination from "../Components/CommonPagination";
 import CreateEventHistoryModal from "../Components/CreateEventHistoryModal";
-import DeleteUserModal from "../Components/DeleteUserModal";
+import DeleteConfirmModal from "../Components/DeleteConfirmModal";
 
 import { getAllEventHistory, deleteEventHistory } from "../redux/contactEventHistory/contactEventHistoryThunk";
 import { clearContactEventHistoryState } from "../redux/contactEventHistory/contactEventHistorySlice";
@@ -76,7 +76,7 @@ export default function EventHistory() {
   const [modalMode, setModalMode] = useState("create");
   const [editingEntry, setEditingEntry] = useState(null);
 
-  // Delete confirmation uses the same popup (DeleteUserModal) as every
+  // Delete confirmation uses the same popup (DeleteConfirmModal) as every
   // other list page, and the row actions use the same "Action" dropdown.
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleteEntryIds, setDeleteEntryIds] = useState([]);
@@ -445,8 +445,8 @@ export default function EventHistory() {
                 if (e.key === "Escape") handleCloseDeleteModal();
               }}
             >
-              <DeleteUserModal
-                userName={deleteEntryName}
+              <DeleteConfirmModal
+                itemName={deleteEntryName}
                 entityLabel="event history entry"
                 onClose={handleCloseDeleteModal}
                 onDelete={handleConfirmDelete}

@@ -17,7 +17,7 @@ import { getApiErrorMessage } from "../utilits/apiError";
 import { showError } from "../utilits/toast";
 import { showSuccessDialog } from "../utilits/alerts";
 import { formatDateTime } from "../utilits/DateFormat";
-import "../assets/CSS/User.css";
+import "../assets/CSS/Staff.css";
 import "../assets/CSS/ManagePages.css";
 
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50, 100].map((n) => ({
@@ -143,7 +143,7 @@ export default function Role() {
 
     if (count === 0) return "";
 
-    return `${count} user${count > 1 ? "s have" : " has"} this role. They keep their account but lose its access until you give them another role.`;
+    return `${count} staff member${count > 1 ? "s have" : " has"} this role. They keep their account but lose its access until you give them another role.`;
   };
 
   const permissionLabel = (role) => {
@@ -229,9 +229,9 @@ export default function Role() {
 
   return (
     <CommonListLayout
-      pageClassName="userPage__page"
-      mainAreaClassName="userPage__mainArea"
-      contentClassName="userPage__content"
+      pageClassName="staffPage__page"
+      mainAreaClassName="staffPage__mainArea"
+      contentClassName="staffPage__content"
       headerTitle="Role"
       outsideMainArea={
         <>
@@ -273,24 +273,24 @@ export default function Role() {
       }
     >
       <CommonPageHeader
-        containerClassName="userPage__topRow"
+        containerClassName="staffPage__topRow"
         title="Role"
-        titleClassName="userPage__pageTitle"
+        titleClassName="staffPage__pageTitle"
         titleStyle={{ textAlign: "start", display: "block" }}
         breadcrumb={
-          <div className="userPage__breadcrumb">
+          <div className="staffPage__breadcrumb">
             <Link to="/dashboard">
               <span style={{ color: "#9a9ca8" }}>Dashboard</span>
             </Link>
             <span>-</span>
-            <span className="userPage__breadcrumbActive">Role</span>
+            <span className="staffPage__breadcrumbActive">Role</span>
           </div>
         }
         actions={
           selectedIds.length > 0 && canDelete ? (
             <button
               type="button"
-              className="userPage__createButton"
+              className="staffPage__createButton"
               onClick={() => setDeleteTarget({ bulk: true })}
             >
               Delete Selected
@@ -298,7 +298,7 @@ export default function Role() {
           ) : canCreate ? (
             <button
               type="button"
-              className="userPage__createButton"
+              className="staffPage__createButton"
               onClick={() => setFormModal({ role: null })}
             >
               <FaPlus />
@@ -308,10 +308,10 @@ export default function Role() {
         }
       />
 
-      <div className="userPage__tableCard appCard">
-        <div className="userPage__tableControls">
+      <div className="staffPage__tableCard appCard">
+        <div className="staffPage__tableControls">
           <CommonSelect
-            className="userPage__rowsSelect"
+            className="staffPage__rowsSelect"
             value={rowsPerPage}
             onChange={(e) => {
               setRowsPerPage(Number(e.target.value));
@@ -321,8 +321,8 @@ export default function Role() {
           />
 
           <CommonSearch
-            containerClassName="userPage__searchBox"
-            inputClassName="userPage__searchInput"
+            containerClassName="staffPage__searchBox"
+            inputClassName="staffPage__searchInput"
             icon={<FaSearch />}
             type="text"
             placeholder="Search..."
@@ -331,7 +331,7 @@ export default function Role() {
           />
         </div>
 
-        <div className="userPage__tableWrapper">
+        <div className="staffPage__tableWrapper">
           <CommonTable
             columns={columns}
             data={roles}
@@ -340,9 +340,9 @@ export default function Role() {
             loadingMessage="Loading roles..."
             error={error}
             emptyMessage="No roles found."
-            tableClassName="userPage__table"
-            thContentClassName="userPage__thContent"
-            sortIconClassName="userPage__sortIcon"
+            tableClassName="staffPage__table"
+            thContentClassName="staffPage__thContent"
+            sortIconClassName="staffPage__sortIcon"
           />
         </div>
 

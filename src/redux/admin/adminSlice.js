@@ -78,7 +78,7 @@ const adminSlice = createSlice({
         state.message = action.payload.message;
 
         // Patch the edited admin in place, same pattern as
-        // userSlice.updateUser — the row updates immediately without
+        // staffSlice.updateStaff — the row updates immediately without
         // waiting for a full list refetch.
         state.admins = state.admins.map((admin) =>
           admin._id === action.payload.data._id
@@ -116,9 +116,9 @@ const adminSlice = createSlice({
 
     // ================= DELETE ADMIN (SUPER ADMIN ONLY) =================
     // Removes the deleted admin from `state.admins` immediately —
-    // matches userSlice.deleteUser's pattern of not requiring a full
+    // matches staffSlice.deleteStaff's pattern of not requiring a full
     // list refetch, though Pages/Admin.jsx still refetches too (same
-    // belt-and-suspenders approach already used for delete in User.jsx).
+    // belt-and-suspenders approach already used for delete in Staff.jsx).
     builder
       .addCase(deleteAdmin.pending, (state) => {
         state.loading = true;

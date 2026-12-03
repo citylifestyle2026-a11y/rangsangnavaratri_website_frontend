@@ -5,7 +5,7 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
  * ------------------------------------------------------------------
  * A generic, presentation-only pagination bar used to remove the
  * duplicated "Show X - Y of Z" + prev/numbered/next controls markup
- * across pages such as User, Event, Booking and Entry Report.
+ * across pages such as Staff, Event, Booking and Entry Report.
  *
  * IMPORTANT: This component intentionally contains NO page-specific
  * data, API calls, Redux logic, or pagination math beyond generating

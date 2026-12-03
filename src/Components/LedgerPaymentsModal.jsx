@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { FaTimes, FaTrashAlt } from "react-icons/fa";
 
 import "../assets/CSS/Ledger.css";
-import DeleteUserModal from "./DeleteUserModal";
+import DeleteConfirmModal from "./DeleteConfirmModal";
 import { formatDate } from "../utilits/DateFormat";
 import { formatINR } from "../utilits/currency";
 import { showError, showSuccess } from "../utilits/toast";
@@ -173,8 +173,8 @@ export default function LedgerPaymentsModal({ module, entry, onClose, onChanged 
     </div>
 
       {deleteTarget && (
-        <DeleteUserModal
-          userName={`${formatINR(deleteTarget.amount)} (${formatDate(
+        <DeleteConfirmModal
+          itemName={`${formatINR(deleteTarget.amount)} (${formatDate(
             deleteTarget.paymentDate || deleteTarget.createdAt
           )})`}
           entityLabel={labels.single.toLowerCase()}

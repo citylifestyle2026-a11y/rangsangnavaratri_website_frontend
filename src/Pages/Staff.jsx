@@ -2,19 +2,19 @@ import {
   useState, useRef, useEffect, useCallback, useMemo
 } from "react";
 import { FaSearch, FaChevronDown, FaPlus } from "react-icons/fa";
-import CreateUserModal from "../Components/CreateUserModal";
-import DeleteUserModal from "../Components/DeleteUserModal";
+import CreateStaffModal from "../Components/CreateStaffModal";
+import DeleteConfirmModal from "../Components/DeleteConfirmModal";
 import CommonTable from "../Components/CommonTable";
 import CommonSearch from "../Components/CommonSearch";
 import CommonSelect from "../Components/CommonSelect";
 import CommonPagination from "../Components/CommonPagination";
 import CommonPageHeader from "../Components/CommonPageHeader";
 import CommonListLayout from "../Components/CommonListLayout";
-import "../assets/CSS/User.css";
+import "../assets/CSS/Staff.css";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteUser, getUsers } from '../redux/user/userThunk';
+import { deleteStaff, fetchStaff } from '../redux/staff/staffThunk';
 import { showError, showSuccess } from "../utilits/toast";
-import { clearUserState } from "../redux/user/userSlice";
+import { clearStaffState } from "../redux/staff/staffSlice";
 import { Link } from "react-router-dom";
 import { getErrorText } from "../utilits/apiError";
 import usePermissions from "../hooks/usePermissions";
@@ -27,7 +27,7 @@ const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
   label: String(n),
 }));
 
-export default function User() {
+export default function Staff() {
   const dispatch = useDispatch();
   // What this person's role allows on this page (Admin: everything).
   const { can } = usePermissions();
@@ -36,12 +36,12 @@ export default function User() {
   const canDelete = can("delete user");
   const [activePage, setActivePage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const { users, loading, error, pagination } = useSelector(
-    (state) => state.user
+  const { staff, loading, error, pagination } = useSelector(
+    (state) => state.staff
   );
   // searchTerm tracks the raw input value; search is the debounced value
   // actually sent to the API. Previously there was only searchTerm, and it
-  // was used directly as the getUsers dependency — firing a request on
+  // was used directly as the fetchStaff dependency — firing a request on
   // every keystroke instead of after the user pauses typing, unlike the
   // debounced pattern already used in Event.jsx/TicketType.jsx.
   const [searchTerm, setSearchTerm] = useState("");
@@ -54,13 +54,13 @@ export default function User() {
   // Tracks whether the modal is in "create" or "edit" mode
   const [modalMode, setModalMode] = useState("create");
 
-  // Holds the user data selected for editing
-  const [selectedUser, setSelectedUser] = useState(null);
+  // Holds the staff member selected for editing
+  const [selectedStaff, setSelectedStaff] = useState(null);
 
   // Delete modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [deleteUserName, setDeleteUserName] = useState("");
-  const [deleteUserId, setDeleteUserId] = useState(null);
+  const [deleteStaffName, setDeleteStaffName] = useState("");
+  const [deleteStaffId, setDeleteStaffId] = useState(null);
   const currentPage = activePage;
   const totalPages = pagination?.totalPages || 1;
   const totalEntries = pagination?.total || 0;
@@ -79,10 +79,10 @@ export default function User() {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // fetch user
+  // Fetch staff
   useEffect(() => {
     dispatch(
-      getUsers({
+      fetchStaff({
         page: activePage,
         limit: rowsPerPage,
         search,
@@ -106,9 +106,9 @@ export default function User() {
   }, []);
   // Wrapped in useCallback (stable identity, empty deps — this only calls
   // the setState updater form, which never changes) so it doesn't force
-  // userTableColumns/CommonTable to recompute/re-render on every render.
-  const handleToggleActionMenu = useCallback((userId) => {
-    setOpenActionMenuId((prev) => (prev === userId ? null : userId));
+  // staffTableColumns/CommonTable to recompute/re-render on every render.
+  const handleToggleActionMenu = useCallback((staffId) => {
+    setOpenActionMenuId((prev) => (prev === staffId ? null : staffId));
   }, []);
   // pagination
   const goToPreviousPage = () => {
@@ -125,60 +125,60 @@ export default function User() {
   // Wrapped in useCallback for the same reason as handleToggleActionMenu
   // above — only calls stable setState updaters, so an empty dep array is
   // correct and keeps this handler's identity stable across renders.
-  const handleEditClick = useCallback((user) => {
-    setSelectedUser(user);
+  const handleEditClick = useCallback((staffMember) => {
+    setSelectedStaff(staffMember);
     setModalMode("edit");
     setIsModalOpen(true);
     setOpenActionMenuId(null);
   }, []);
 
   // Same as above.
-  const handleDeleteClick = useCallback((user) => {
-    setDeleteUserId(user._id);
-    setDeleteUserName(user.name);
+  const handleDeleteClick = useCallback((staffMember) => {
+    setDeleteStaffId(staffMember._id);
+    setDeleteStaffName(staffMember.name);
     setIsDeleteModalOpen(true);
     setOpenActionMenuId(null);
   }, []);
 
   const handleCreateClick = () => {
-    setSelectedUser(null);
+    setSelectedStaff(null);
     setModalMode("create");
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setSelectedUser(null);
+    setSelectedStaff(null);
     setModalMode("create");
   };
 
   const handleCloseDeleteModal = () => {
     setIsDeleteModalOpen(false);
-    setDeleteUserName("");
+    setDeleteStaffName("");
   };
-  // delete user
-  const handleDeleteConfirm = async () => {
+  // Delete staff
+  const handleDeleteStaff = async () => {
     try {
-      const res = await dispatch(deleteUser(deleteUserId)).unwrap();
+      const res = await dispatch(deleteStaff(deleteStaffId)).unwrap();
 
       showSuccess(res.message);
 
-      // Refetch so the deactivated user disappears from the list
+      // Refetch so the deactivated staff member disappears from the list
       // immediately, using the list's current page/limit/search rather
       // than resetting them.
       dispatch(
-        getUsers({
+        fetchStaff({
           page: activePage,
           limit: rowsPerPage,
           search,
         })
       );
 
-      dispatch(clearUserState());
+      dispatch(clearStaffState());
 
       handleCloseDeleteModal();
     } catch (err) {
-      showError(getErrorText(err, "Failed to delete user"));
+      showError(getErrorText(err, "Failed to delete staff"));
     }
   };
 
@@ -192,58 +192,58 @@ export default function User() {
   // keystroke of the search box before the debounce fires. It still
   // recomputes whenever openActionMenuId changes, since the Action
   // column's render output depends on it.
-  const userTableColumns = useMemo(() => [
+  const staffTableColumns = useMemo(() => [
     {
       key: "image",
       label: "Image",
       sortable: false,
-      render: (user) => (
+      render: (staffMember) => (
         <img
           src={
-            user.profileImage ||
-            `${LOGO_AVATAR}&name=${encodeURIComponent(user.name)}`
+            staffMember.profileImage ||
+            `${LOGO_AVATAR}&name=${encodeURIComponent(staffMember.name)}`
           }
-          alt={user.name}
-          className="userPage__avatar"
+          alt={staffMember.name}
+          className="staffPage__avatar"
         />
       ),
     },
     {
       key: "name",
       label: "Name",
-      cellClassName: "userPage__userName",
-      render: (user) => user.name,
+      cellClassName: "staffPage__staffName",
+      render: (staffMember) => staffMember.name,
     },
     {
       key: "email",
       label: "Email",
-      render: (user) => user.email || "-",
+      render: (staffMember) => staffMember.email || "-",
     },
     {
       key: "mobile",
       label: "Mobile No",
-      render: (user) => user.mobile,
+      render: (staffMember) => staffMember.mobile,
     },
     {
       key: "role",
       label: "Role",
-      render: (user) => user.roleName || (typeof user.role === "object" ? user.role?.name : user.role) || "-",
+      render: (staffMember) => staffMember.roleName || (typeof staffMember.role === "object" ? staffMember.role?.name : staffMember.role) || "-",
     },
     {
       key: "createdBy",
       label: "Created By",
-      // `createdBy` is populated by the backend (User.service.js getUsers
+      // `createdBy` is populated by the backend (staff.service.js getStaffList
       // -> .populate("createdBy", "name")) with the Admin who created the
-      // user. Falls back to "-" for users created before this field
+      // staff member. Falls back to "-" for staff created before this field
       // existed, or if population ever comes back empty for any reason,
       // so the table never shows "undefined"/blank.
-      render: (user) => user.createdBy?.name || "-",
+      render: (staffMember) => staffMember.createdBy?.name || "-",
     },
     {
       key: "created",
       label: "Created",
-      render: (user) =>
-        new Date(user.createdAt)
+      render: (staffMember) =>
+        new Date(staffMember.createdAt)
           .toLocaleString("en-GB", {
             day: "2-digit",
             month: "2-digit",
@@ -260,29 +260,29 @@ export default function User() {
       label: "Action",
       sortable: false,
       cellStyle: { position: "relative" },
-      render: (user) => (
+      render: (staffMember) => (
         <div
-          className="userAction__wrapper"
-          ref={openActionMenuId === user._id ? actionMenuRef : null}
+          className="staffAction__wrapper"
+          ref={openActionMenuId === staffMember._id ? actionMenuRef : null}
         >
           <button
             type="button"
-            className="userAction__button"
-            onClick={() => handleToggleActionMenu(user._id)}
+            className="staffAction__button"
+            onClick={() => handleToggleActionMenu(staffMember._id)}
           >
             Action
-            <FaChevronDown className="userAction__icon" />
+            <FaChevronDown className="staffAction__icon" />
           </button>
 
           <div
-            className={`userAction__menu ${openActionMenuId === user._id ? "userAction__menuOpen" : ""
+            className={`staffAction__menu ${openActionMenuId === staffMember._id ? "staffAction__menuOpen" : ""
               }`}
           >
             {canUpdate && (
               <button
                 type="button"
-                className="userAction__item userAction__itemEdit"
-                onClick={() => handleEditClick(user)}
+                className="staffAction__item staffAction__itemEdit"
+                onClick={() => handleEditClick(staffMember)}
               >
                 Edit
               </button>
@@ -291,8 +291,8 @@ export default function User() {
             {canDelete && (
               <button
                 type="button"
-                className="userAction__item userAction__itemDelete"
-                onClick={() => handleDeleteClick(user)}
+                className="staffAction__item staffAction__itemDelete"
+                onClick={() => handleDeleteClick(staffMember)}
               >
                 Delete
               </button>
@@ -306,10 +306,10 @@ export default function User() {
 
   return (
     <CommonListLayout
-      pageClassName="userPage__page"
-      mainAreaClassName="userPage__mainArea"
-      contentClassName="userPage__content"
-      headerTitle="User"
+      pageClassName="staffPage__page"
+      mainAreaClassName="staffPage__mainArea"
+      contentClassName="staffPage__content"
+      headerTitle="Staff"
       outsideMainArea={
         <>
           {isModalOpen && (
@@ -322,10 +322,10 @@ export default function User() {
                 }
               }}
             >
-              <CreateUserModal
+              <CreateStaffModal
                 onClose={handleCloseModal}
                 isEditMode={modalMode === "edit"}
-                editUserData={selectedUser}
+                editStaffData={selectedStaff}
                 currentPage={activePage}
                 rowsPerPage={rowsPerPage}
                 search={search}
@@ -343,10 +343,10 @@ export default function User() {
                 }
               }}
             >
-              <DeleteUserModal
+              <DeleteConfirmModal
                 onClose={handleCloseDeleteModal}
-                userName={deleteUserName}
-                onDelete={handleDeleteConfirm}
+                itemName={deleteStaffName}
+                onDelete={handleDeleteStaff}
               />
             </div>
           )}
@@ -354,35 +354,35 @@ export default function User() {
       }
     >
       <CommonPageHeader
-        containerClassName="userPage__topRow"
-        title="User"
-        titleClassName="userPage__pageTitle"
+        containerClassName="staffPage__topRow"
+        title="Staff"
+        titleClassName="staffPage__pageTitle"
         titleStyle={{ textAlign: "start", display: "block" }}
         breadcrumb={
-          <div className="userPage__breadcrumb">
+          <div className="staffPage__breadcrumb">
               <Link to="/dashboard"><span style={{color:"#9a9ca8"}}>Dashboard</span></Link>
             <span>-</span>
-            <span className="userPage__breadcrumbActive">User</span>
+            <span className="staffPage__breadcrumbActive">Staff</span>
           </div>
         }
         actions={
           canCreate ? (
             <button
               type="button"
-              className="userPage__createButton"
+              className="staffPage__createButton"
               onClick={handleCreateClick}
             >
               <FaPlus />
-              Create User
+              Create Staff
             </button>
           ) : null
         }
       />
 
-      <div className="userPage__tableCard appCard">
-        <div className="userPage__tableControls">
+      <div className="staffPage__tableCard appCard">
+        <div className="staffPage__tableControls">
           <CommonSelect
-            className="userPage__rowsSelect"
+            className="staffPage__rowsSelect"
             value={rowsPerPage}
             onChange={(e) => {
               setRowsPerPage(Number(e.target.value));
@@ -392,8 +392,8 @@ export default function User() {
           />
 
           <CommonSearch
-            containerClassName="userPage__searchBox"
-            inputClassName="userPage__searchInput"
+            containerClassName="staffPage__searchBox"
+            inputClassName="staffPage__searchInput"
             icon={<FaSearch />}
             type="text"
             placeholder="Search..."
@@ -404,19 +404,19 @@ export default function User() {
           />
         </div>
 
-        <div className="userPage__tableWrapper">
+        <div className="staffPage__tableWrapper">
           <CommonTable
-            columns={userTableColumns}
-            data={users}
+            columns={staffTableColumns}
+            data={staff}
             rowKey="_id"
             loading={loading}
-            loadingMessage="Loading users..."
+            loadingMessage="Loading staff..."
             error={error}
-            errorMessage="Failed to load users."
-            emptyMessage="No users found."
-            tableClassName="userPage__table"
-            thContentClassName="userPage__thContent"
-            sortIconClassName="userPage__sortIcon"
+            errorMessage="Failed to load staff."
+            emptyMessage="No staff found."
+            tableClassName="staffPage__table"
+            thContentClassName="staffPage__thContent"
+            sortIconClassName="staffPage__sortIcon"
           />
         </div>
         {/* pagination */}

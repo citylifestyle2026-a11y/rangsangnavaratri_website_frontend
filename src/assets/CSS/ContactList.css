@@ -1,5 +1,5 @@
-/* Contact List page — mirrors the structure/scale of User.css
-   (userPage__ / userAction__) under the contactPage__ / contactAction__
+/* Contact List page — mirrors the structure/scale of Staff.css
+   (staffPage__ / staffAction__) under the contactPage__ / contactAction__
    prefixes, so this page matches the existing admin list pages exactly.
    Pagination is intentionally NOT styled here: CommonPagination's default
    permissionPagePagination* classes are already styled globally in

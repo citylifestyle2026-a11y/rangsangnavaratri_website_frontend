@@ -106,7 +106,7 @@ export default function Profile() {
     // rendered below — form stays open, entered values untouched.
   };
 
-  // Profile image — same field/fallback pattern already used in User.jsx's
+  // Profile image — same field/fallback pattern already used in Staff.jsx's
   // list view and Header.jsx (user.profileImage || LOGO_AVATAR), except
   // the generated avatar's initials are now based on this admin's own
   // name instead of a hardcoded "CL", matching Header.jsx.

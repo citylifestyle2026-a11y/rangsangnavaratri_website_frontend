@@ -2,7 +2,7 @@
  * CommonSelect
  * ------------------------------------------------------------------
  * A generic, presentation-only <select> dropdown used to remove
- * duplicated select/filter UI across pages such as User, Event,
+ * duplicated select/filter UI across pages such as Staff, Event,
  * Booking and Entry Report (rows-per-page selects, event filter
  * dropdowns, status filter, etc).
  *
@@ -34,7 +34,7 @@
  * loading?: boolean                    // default: false — sets aria-busy on the <select>;
  *                                       // does NOT disable it unless `disabled` is also passed
  * className?: string                   // className for the <select> itself
- *                                       // (e.g. "userPage__rowsSelect", "bookingPage-filterSelect")
+ *                                       // (e.g. "staffPage__rowsSelect", "bookingPage-filterSelect")
  * containerClassName?: string          // optional wrapping <div> className. If omitted (and no
  *                                       // onClear), the <select> renders with no extra wrapper,
  *                                       // matching every page's current bare <select> markup.

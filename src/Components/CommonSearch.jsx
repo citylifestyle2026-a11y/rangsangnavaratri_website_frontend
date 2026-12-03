@@ -2,7 +2,7 @@
  * CommonSearch
  * ------------------------------------------------------------------
  * A generic, presentation-only search box used to remove duplicated
- * "icon + input" search UI across pages such as User, Event, Booking
+ * "icon + input" search UI across pages such as Staff, Event, Booking
  * and Entry Report.
  *
  * IMPORTANT: This component intentionally contains NO page-specific
@@ -35,8 +35,8 @@
  *                                       // button is rendered, preserving current behavior exactly.
  * clearButtonClassName?: string        // className for the optional clear button
  * clearButtonLabel?: React.ReactNode   // content of the optional clear button (default: "×")
- * containerClassName?: string          // className for the wrapping <div> (e.g. "userPage__searchBox")
- * inputClassName?: string              // className for the <input> (e.g. "userPage__searchInput")
+ * containerClassName?: string          // className for the wrapping <div> (e.g. "staffPage__searchBox")
+ * inputClassName?: string              // className for the <input> (e.g. "staffPage__searchInput")
  * inputRef?: React.Ref                 // forwarded ref to the <input>, if a page needs it
  * name?: string
  * id?: string

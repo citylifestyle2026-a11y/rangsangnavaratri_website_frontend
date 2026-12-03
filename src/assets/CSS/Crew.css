@@ -1,5 +1,5 @@
 /* Crew Member + Crew Category pages. Re-uses the roleModal* look for the
-   dialogs and the userPage__* look for the lists; only extras live here. */
+   dialogs and the staffPage__* look for the lists; only extras live here. */
 
 .crewModal__row {
   display: grid;

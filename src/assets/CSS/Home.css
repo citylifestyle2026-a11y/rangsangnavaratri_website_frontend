@@ -1,0 +1,524 @@
+.publicSite {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+}
+
+.publicSite button,
+.publicSite a {
+    font: inherit;
+}
+
+.publicSite button:focus-visible,
+.publicSite a:focus-visible {
+    outline: .2rem solid var(--accent);
+    outline-offset: .2rem;
+}
+
+.siteHeader {
+    align-items: center;
+    background: var(--primary-900);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    height: var(--header-height);
+    justify-content: space-between;
+    padding: 0 clamp(1rem, 4vw, 4rem);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.siteLogoLink,
+.siteLogoLink img {
+    display: block;
+}
+
+.siteLogoLink img {
+    height: clamp(2.35rem, 5vw, 3rem);
+    max-width: min(12rem, 55vw);
+    object-fit: contain;
+}
+
+.siteHeaderActions {
+    display: flex;
+    align-items: center;
+}
+
+.siteLoginButton,
+.ticketBookButton {
+    background: var(--accent);
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--primary-900);
+    cursor: pointer;
+    font-weight: 700;
+    padding: .65rem 1.1rem;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.siteLoginButton:hover,
+.ticketBookButton:hover {
+    background: var(--accent-strong);
+    color: var(--primary-contrast);
+    transform: translateY(-.1rem);
+}
+
+.siteProfileMenu {
+    position: relative;
+}
+
+.siteAvatarButton {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--primary-contrast);
+    cursor: pointer;
+    display: flex;
+    gap: .35rem;
+    padding: .25rem;
+}
+
+.siteAvatarButton img,
+.siteAvatarButton>span {
+    background: var(--accent);
+    border: .12rem solid var(--primary-contrast);
+    border-radius: 50%;
+    color: var(--primary-900);
+    display: grid;
+    font-size: .78rem;
+    font-weight: 700;
+    height: 2.5rem;
+    overflow: hidden;
+    place-items: center;
+    width: 2.5rem;
+}
+
+.siteAvatarButton img {
+    object-fit: cover;
+}
+
+.siteCaret {
+    transition: transform .2s ease;
+}
+
+.siteCaretOpen {
+    transform: rotate(180deg);
+}
+
+.siteProfileDropdown {
+    background: var(--surface);
+    border: .0625rem solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    min-width: 13rem;
+    padding: .4rem;
+    position: absolute;
+    right: 0;
+    top: calc(100% + .7rem);
+}
+
+.siteProfileDropdown button {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    gap: .65rem;
+    padding: .7rem .75rem;
+    text-align: left;
+    width: 100%;
+}
+
+.siteProfileDropdown button:hover {
+    background: var(--primary-50);
+}
+
+.siteProfileDropdown svg {
+    color: var(--primary-600);
+    font-size: 1.15rem;
+}
+
+.siteMenuDivider {
+    background: var(--border);
+    height: .0625rem;
+    margin: .4rem 0;
+}
+
+.siteProfileDropdown .siteLogoutItem,
+.siteLogoutItem svg {
+    color: var(--accent-strong);
+}
+
+.siteHero {
+    background: var(--primary-900);
+    line-height: 0;
+}
+
+.siteHero img {
+    height: auto;
+    max-height: min(52vw, 40rem);
+    object-fit: cover;
+    object-position: center;
+    width: 100%;
+}
+
+.ticketSection {
+    background: var(--primary-900);
+    overflow: hidden;
+    padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 5vw, 5rem);
+}
+
+.ticketHeading {
+    margin: 0 auto clamp(2rem, 4vw, 3rem);
+    max-width: 42rem;
+    text-align: center;
+}
+
+.ticketEyebrow {
+    color: var(--accent);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    margin: 0 0 .45rem;
+    text-transform: uppercase;
+}
+
+.ticketHeading h1 {
+    color: var(--primary-contrast);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    margin: 0;
+}
+
+.ticketHeading>p:last-child {
+    color: var(--primary-100);
+    margin: .65rem 0 0;
+}
+
+.ticketCarousel {
+    margin: auto;
+    max-width: 65rem;
+    padding-inline: 3.5rem;
+    position: relative;
+}
+
+.carousel-viewport {
+    margin: 0 auto;
+    max-width: 56.25rem;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+.carousel-track {
+    display: flex;
+    width: 100%;
+    will-change: transform;
+}
+
+.carousel-slide {
+    background: var(--surface);
+    border: .0625rem solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    box-sizing: border-box;
+    display: grid;
+    flex: 0 0 100%;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(11rem, .8fr);
+    min-height: clamp(17.5rem, 32vw, 21rem);
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    position: relative;
+    width: 100%;
+}
+
+.ticketSlideVip {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.ticketIdentity {
+    align-self: center;
+}
+
+.ticketPopular {
+    background: var(--accent);
+    border-radius: 99rem;
+    color: var(--primary-900);
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    margin-bottom: .8rem;
+    padding: .3rem .65rem;
+}
+
+.carousel-slide h2 {
+    color: var(--primary-900);
+    font-size: clamp(1.65rem, 3vw, 2.6rem);
+    margin: 0;
+}
+
+.ticketDescription {
+    color: var(--text-muted);
+    font-size: .95rem;
+    line-height: 1.7;
+    margin: .7rem 0 0;
+    max-width: 18rem;
+}
+
+.ticketFeatures {
+    align-content: center;
+    display: grid;
+    gap: .8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ticketFeatures li {
+    align-items: center;
+    color: var(--text-muted);
+    display: flex;
+    font-size: .92rem;
+    gap: .5rem;
+}
+
+.ticketFeatures li svg {
+    color: var(--accent-strong);
+    flex: 0 0 auto;
+}
+
+.ticketPurchase {
+    align-items: flex-start;
+    border-left: .125rem dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: clamp(1rem, 3vw, 2.5rem);
+}
+
+.ticketPrice {
+    color: var(--primary-800);
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    font-weight: 700;
+    margin: 0 0 1rem;
+}
+
+.ticketPrice span {
+    color: var(--text-muted);
+    font-size: .8rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.ticketBookButton {
+    margin-top: 0;
+    min-width: 10rem;
+}
+
+.ticketArrow {
+    background: var(--primary-contrast);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: var(--shadow-md);
+    color: var(--primary-900);
+    cursor: pointer;
+    display: grid;
+    font-size: 1.4rem;
+    height: 2.8rem;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.8rem;
+    z-index: 1;
+}
+
+.ticketArrowLeft {
+    left: 0;
+}
+
+.ticketArrowRight {
+    right: 0;
+}
+
+.ticketArrow:hover {
+    background: var(--accent);
+    color: var(--primary-900);
+}
+
+.ticketDots {
+    display: flex;
+    gap: .55rem;
+    justify-content: center;
+    margin-top: 1.4rem;
+}
+
+.ticketDot {
+    background: var(--primary-200);
+    border: 0;
+    border-radius: 99rem;
+    cursor: pointer;
+    height: .55rem;
+    opacity: .65;
+    padding: 0;
+    transition: width .2s ease, background .2s ease;
+    width: .55rem;
+}
+
+.ticketDotActive {
+    background: var(--accent);
+    opacity: 1;
+    width: 1.55rem;
+}
+
+.siteFooter {
+    background: var(--primary-900);
+    color: var(--primary-contrast);
+    padding: clamp(2.5rem, 6vw, 4rem) clamp(1rem, 5vw, 5rem) 1.25rem;
+}
+
+.siteFooterGrid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 2fr 1fr 1.35fr;
+    margin: auto;
+    max-width: 76rem;
+}
+
+.siteFooterLogo {
+    height: 2.8rem;
+    max-width: 12rem;
+    object-fit: contain;
+}
+
+.siteFooter p {
+    color: var(--primary-200);
+    font-size: .9rem;
+    line-height: 1.7;
+    max-width: 23rem;
+}
+
+.siteFooter h2 {
+    color: var(--accent);
+    font-size: 1rem;
+    margin: .45rem 0 1rem;
+}
+
+.siteFooterLinks,
+.siteContact {
+    display: grid;
+    gap: .7rem;
+    font-size: .9rem;
+}
+
+.siteFooter a,
+.siteContact span {
+    align-items: center;
+    color: var(--primary-100);
+    display: flex;
+    gap: .5rem;
+    text-decoration: none;
+}
+
+.siteFooter a:hover {
+    color: var(--accent);
+}
+
+.siteSocialLinks {
+    display: flex;
+    gap: .7rem;
+    margin-top: 1.2rem;
+}
+
+.siteSocialLinks a {
+    background: var(--primary-700);
+    border-radius: 50%;
+    display: grid;
+    height: 2rem;
+    place-items: center;
+    width: 2rem;
+}
+
+.siteFooterBottom {
+    border-top: .0625rem solid var(--primary-700);
+    color: var(--primary-200);
+    font-size: .8rem;
+    margin: 2.5rem auto 0;
+    max-width: 76rem;
+    padding-top: 1.25rem;
+    text-align: center;
+}
+
+@media (max-width: 40rem) {
+    .ticketCarousel {
+        padding-inline: 1rem;
+    }
+
+    .ticketArrow {
+        height: 2.25rem;
+        width: 2.25rem;
+    }
+
+    .ticketArrowLeft {
+        left: .1rem;
+    }
+
+    .ticketArrowRight {
+        right: .1rem;
+    }
+
+    .carousel-slide {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        min-height: 0;
+        padding: 1.5rem;
+    }
+
+    .ticketPurchase {
+        align-items: flex-start;
+        border-left: 0;
+        border-top: .125rem dashed var(--border);
+        padding: 1rem 0 0;
+    }
+
+    .ticketFeatures {
+        gap: .6rem;
+    }
+
+    .ticketDescription {
+        max-width: none;
+    }
+
+    .ticketBookButton {
+        width: 100%;
+    }
+
+    .siteFooterGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .siteHero img {
+        min-height: 10rem;
+    }
+}
+
+@media (max-width: 55rem) {
+    .siteFooterGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .publicSite *,
+    .publicSite *::before,
+    .publicSite *::after {
+        scroll-behavior: auto;
+        transition-duration: .01ms !important;
+    }
+}

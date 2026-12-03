@@ -36,7 +36,7 @@ export const normalizeMobileNumber = (value) => {
 export const isValidMobileNumber = (value) =>
   normalizeMobileNumber(value) !== "";
 
-// Contacts (WhatsApp number), Admins and Users are stored as a bare
+// Contacts (WhatsApp number), Admins and Staff are stored as a bare
 // 10-digit number (login uses it as-is). They accept 91 / +91 in front
 // too, but always send the 10 digits: "+91 98765 43210" -> "9876543210".
 // Returns "" when the value is not a valid number.

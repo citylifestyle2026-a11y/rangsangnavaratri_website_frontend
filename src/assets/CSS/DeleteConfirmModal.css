@@ -1,4 +1,4 @@
-.userDelete__overlay {
+.confirmDelete__overlay {
   position: fixed;
   inset: 0;
   background-color: rgba(30, 30, 40, 0.5);
@@ -10,15 +10,15 @@
   z-index: 2200;
   padding: 20px;
   opacity: 0;
-  animation: userDelete__overlayFadeIn 0.25s ease forwards;
+  animation: confirmDelete__overlayFadeIn 0.25s ease forwards;
 }
 
-@keyframes userDelete__overlayFadeIn {
+@keyframes confirmDelete__overlayFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-.userDelete__container {
+.confirmDelete__container {
   background-color: #ffffff;
   width: 100%;
   max-width: 480px;
@@ -28,11 +28,11 @@
   text-align: center;
   opacity: 0;
   transform: scale(0.94) translateY(10px);
-  animation: userDelete__popIn 0.28s ease forwards;
+  animation: confirmDelete__popIn 0.28s ease forwards;
   animation-delay: 0.05s;
 }
 
-@keyframes userDelete__popIn {
+@keyframes confirmDelete__popIn {
   from {
     opacity: 0;
     transform: scale(0.94) translateY(10px);
@@ -43,38 +43,38 @@
   }
 }
 
-.userDelete__iconWrap {
+.confirmDelete__iconWrap {
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
 }
 
-.userDelete__icon {
+.confirmDelete__icon {
   width: 70px;
   height: 70px;
 }
 
-.userDelete__title {
+.confirmDelete__title {
   color: #1b2a4e;
   font-size: 22px;
   font-weight: 700;
   margin: 0 0 22px 0;
 }
 
-.userDelete__message {
+.confirmDelete__message {
   color: #4a4d5e;
   font-size: 15px;
   line-height: 1.6;
   margin: 0 0 30px 0;
 }
 
-.userDelete__highlight {
+.confirmDelete__highlight {
   font-weight: 700;
   color: #1b2a4e;
 }
 
-.userDelete__okayBtn {
+.confirmDelete__okayBtn {
   background-color: var(--admin-accent);
   color: #ffffff;
   border: none;
@@ -86,34 +86,34 @@
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.userDelete__okayBtn:hover {
+.confirmDelete__okayBtn:hover {
   background-color: var(--admin-accent-strong);
   transform: translateY(-1px);
 }
 
 @media (max-width: 640px) {
-  .userDelete__overlay {
+  .confirmDelete__overlay {
     padding: 16px;
   }
 
-  .userDelete__container {
+  .confirmDelete__container {
     width: 95%;
     max-width: 95%;
   }
 }
 
 @media (max-width: 480px) {
-  .userDelete__container {
+  .confirmDelete__container {
     width: 95%;
     max-width: 95%;
     padding: 36px 22px 28px 22px;
   }
 
-  .userDelete__title {
+  .confirmDelete__title {
     font-size: 19px;
   }
 
-  .userDelete__okayBtn {
+  .confirmDelete__okayBtn {
     width: 100%;
   }
 }

@@ -204,7 +204,7 @@ export default function EditAdminModal({ admin, onClose, isEditingSelf = true })
 
       // Refresh the list so every row (not just this one, which the
       // slice already patches in place) reflects the latest data —
-      // same belt-and-braces refetch pattern CreateUserModal uses.
+      // same belt-and-braces refetch pattern CreateStaffModal uses.
       dispatch(getAllAdmins());
 
       dispatch(clearAdminState());

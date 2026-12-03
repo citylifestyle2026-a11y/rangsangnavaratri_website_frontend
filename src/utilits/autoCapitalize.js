@@ -5,7 +5,7 @@
 // types — i.e. every word gets Capitalized automatically.
 //
 // Rather than touching every single form's onChange handler across the
-// project (CreateContactModal, CreateUserModal, CreateEvent, etc.),
+// project (CreateContactModal, CreateStaffModal, CreateEvent, etc.),
 // this is wired up ONCE (see main.jsx) as a single global `input`
 // listener attached in the CAPTURE phase on `document`. Capture runs
 // BEFORE React's own listener (React 17+ attaches its listeners on the

@@ -19,7 +19,7 @@ import { getApiErrorMessage } from "../utilits/apiError";
 import { showError } from "../utilits/toast";
 import { showSuccessDialog } from "../utilits/alerts";
 import { formatDateTime } from "../utilits/DateFormat";
-import "../assets/CSS/User.css";
+import "../assets/CSS/Staff.css";
 import "../assets/CSS/ManagePages.css";
 import "../assets/CSS/Booking.css";
 import "../assets/CSS/Crew.css";
@@ -210,9 +210,9 @@ export default function Crew() {
 
   return (
     <CommonListLayout
-      pageClassName="userPage__page"
-      mainAreaClassName="userPage__mainArea"
-      contentClassName="userPage__content"
+      pageClassName="staffPage__page"
+      mainAreaClassName="staffPage__mainArea"
+      contentClassName="staffPage__content"
       headerTitle="Crew Member"
       outsideMainArea={
         <>
@@ -242,22 +242,22 @@ export default function Crew() {
       }
     >
       <CommonPageHeader
-        containerClassName="userPage__topRow"
+        containerClassName="staffPage__topRow"
         title="Crew Member"
-        titleClassName="userPage__pageTitle"
+        titleClassName="staffPage__pageTitle"
         titleStyle={{ textAlign: "start", display: "block" }}
         breadcrumb={
-          <div className="userPage__breadcrumb">
+          <div className="staffPage__breadcrumb">
             <Link to="/dashboard">
               <span style={{ color: "#9a9ca8" }}>Dashboard</span>
             </Link>
             <span>-</span>
-            <span className="userPage__breadcrumbActive">Crew Members</span>
+            <span className="staffPage__breadcrumbActive">Crew Members</span>
           </div>
         }
         actions={
           canCreate ? (
-            <button type="button" className="userPage__createButton" onClick={() => setFormModal({ crew: null })}>
+            <button type="button" className="staffPage__createButton" onClick={() => setFormModal({ crew: null })}>
               <FaPlus />
               Create Crew Member
             </button>
@@ -336,10 +336,10 @@ export default function Crew() {
         </div>
       </div>
 
-      <div className="userPage__tableCard appCard">
-        <div className="userPage__tableControls">
+      <div className="staffPage__tableCard appCard">
+        <div className="staffPage__tableControls">
           <CommonSelect
-            className="userPage__rowsSelect"
+            className="staffPage__rowsSelect"
             value={rowsPerPage}
             onChange={(e) => {
               setRowsPerPage(Number(e.target.value));
@@ -348,8 +348,8 @@ export default function Crew() {
             options={ROWS_PER_PAGE_OPTIONS}
           />
           <CommonSearch
-            containerClassName="userPage__searchBox"
-            inputClassName="userPage__searchInput"
+            containerClassName="staffPage__searchBox"
+            inputClassName="staffPage__searchInput"
             icon={<FaSearch />}
             type="text"
             placeholder="Search..."
@@ -358,7 +358,7 @@ export default function Crew() {
           />
         </div>
 
-        <div className="userPage__tableWrapper">
+        <div className="staffPage__tableWrapper">
           <CommonTable
             columns={columns}
             data={crew}
@@ -367,9 +367,9 @@ export default function Crew() {
             loadingMessage="Loading crew members..."
             error={error}
             emptyMessage="No crew members found."
-            tableClassName="userPage__table"
-            thContentClassName="userPage__thContent"
-            sortIconClassName="userPage__sortIcon"
+            tableClassName="staffPage__table"
+            thContentClassName="staffPage__thContent"
+            sortIconClassName="staffPage__sortIcon"
           />
         </div>
 

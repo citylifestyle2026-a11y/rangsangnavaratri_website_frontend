@@ -35,10 +35,10 @@ const menuItems = [
     access: ACCESS.dashboard,
   },
   {
-    label: 'User Management',
+    label: 'Staff Management',
     icon: <FaUsers />,
     submenu: [
-      { label: 'Users', path: '/user', access: ACCESS.user },
+      { label: 'Staff', path: '/staff', access: ACCESS.user },
       { label: 'Roles', path: '/role', access: ACCESS.role },
       { label: 'Permissions', path: '/permission', access: ACCESS.permission },
       { label: 'Admins', path: '/admin', access: ACCESS.admin },

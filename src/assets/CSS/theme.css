@@ -1,0 +1,33 @@
+/* Change --primary-h/s/l to re-theme the entire site. */
+:root {
+  --primary-h: 222;
+  --primary-s: 70%;
+  --primary-l: 18%;
+
+  --primary-900: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) - 6%));
+  --primary-800: hsl(var(--primary-h) var(--primary-s) var(--primary-l));
+  --primary-700: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 8%));
+  --primary-600: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 16%));
+  --primary-500: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 25%));
+  --primary-400: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 36%));
+  --primary-300: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 49%));
+  --primary-200: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 61%));
+  --primary-100: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 73%));
+  --primary-50: hsl(var(--primary-h) var(--primary-s) calc(var(--primary-l) + 79%));
+  --primary-contrast: #fff;
+  --bg: var(--primary-50);
+  --surface: var(--primary-contrast);
+  --text: var(--primary-900);
+  --text-muted: var(--primary-600);
+  --border: var(--primary-200);
+  --accent: hsl(40 93% 55%);
+  --accent-strong: hsl(34 88% 45%);
+  --accent-soft: hsl(43 100% 93%);
+  --shadow-sm: 0 2px 8px hsl(var(--primary-h) var(--primary-s) 10% / 12%);
+  --shadow-md: 0 12px 28px hsl(var(--primary-h) var(--primary-s) 10% / 16%);
+  --shadow-lg: 0 24px 55px hsl(var(--primary-h) var(--primary-s) 10% / 22%);
+  --radius-sm: .5rem;
+  --radius-md: .875rem;
+  --radius-lg: 1.25rem;
+  --header-height: 4.5rem;
+}

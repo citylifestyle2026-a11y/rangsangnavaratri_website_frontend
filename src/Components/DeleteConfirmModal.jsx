@@ -1,21 +1,21 @@
-import "../assets/CSS/DeleteUserModal.css";
+import "../assets/CSS/DeleteConfirmModal.css";
 
-export default function DeleteUserModal({
-  userName,
+export default function DeleteConfirmModal({
+  itemName,
   onClose,
   onDelete,
   // Optional — lets this same confirmation modal be reused for other
   // entity types (e.g. "admin" from Pages/Admin.jsx) without changing
-  // its existing behavior for User Management, which never passes this
-  // prop and keeps getting "user" exactly as before.
-  entityLabel = "user",
+  // its existing behavior for Staff Management, which never passes this
+  // prop and keeps getting "staff" exactly as before.
+  entityLabel = "staff",
 }) {
   return (
-    <div className="userDelete__overlay" onClick={onClose}>
-      <div className="userDelete__container" onClick={(e) => e.stopPropagation()}>
-        <div className="userDelete__iconWrap">
+    <div className="confirmDelete__overlay" onClick={onClose}>
+      <div className="confirmDelete__container" onClick={(e) => e.stopPropagation()}>
+        <div className="confirmDelete__iconWrap">
           <svg
-            className="userDelete__icon"
+            className="confirmDelete__icon"
             viewBox="0 0 70 70"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -32,15 +32,15 @@ export default function DeleteUserModal({
           </svg>
         </div>
 
-        <h2 className="userDelete__title">Are you sure!</h2>
+        <h2 className="confirmDelete__title">Are you sure!</h2>
 
-        <p className="userDelete__message" style={{ color: "#1b2a4e" }}>
-          you want to delete  <span className="userDelete__highlight" style={{ color: "#e0331e" }}>
-            {userName}
+        <p className="confirmDelete__message" style={{ color: "#1b2a4e" }}>
+          you want to delete  <span className="confirmDelete__highlight" style={{ color: "#e0331e" }}>
+            {itemName}
           </span>{" "} {entityLabel}?
         </p>
          
-        <button type="button" className="userDelete__okayBtn" onClick={onDelete}>
+        <button type="button" className="confirmDelete__okayBtn" onClick={onDelete}>
           Okay
         </button>
       </div>

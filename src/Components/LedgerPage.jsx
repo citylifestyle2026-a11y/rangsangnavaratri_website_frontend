@@ -16,7 +16,7 @@ import CommonSearch from "./CommonSearch";
 import CommonSelect from "./CommonSelect";
 import CommonTable from "./CommonTable";
 import CommonPagination from "./CommonPagination";
-import DeleteUserModal from "./DeleteUserModal";
+import DeleteConfirmModal from "./DeleteConfirmModal";
 import LedgerTagModal from "./LedgerTagModal";
 import LedgerEntryModal, {
   getEntryTagName,
@@ -526,8 +526,8 @@ export default function LedgerPage({ module }) {
           {deleteEntry &&
             escapeWrap(
               () => setDeleteEntry(null),
-              <DeleteUserModal
-                userName={deleteEntry.name}
+              <DeleteConfirmModal
+                itemName={deleteEntry.name}
                 entityLabel={module.label.toLowerCase()}
                 onClose={() => setDeleteEntry(null)}
                 onDelete={handleDeleteConfirm}

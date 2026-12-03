@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
 
 // "Action" dropdown used by the Role and Permission lists. Same look as the
-// Users list (userAction__* classes). Closes when the person clicks elsewhere
+// Staff list (staffAction__* classes). Closes when the person clicks elsewhere
 // or presses Escape.
 //
 // canEdit / canDelete hide the matching item (pass the person's permission);
@@ -34,23 +34,23 @@ export default function RowActionMenu({ onEdit, onDelete, canEdit = true, canDel
   if (!canEdit && !canDelete) return null;
 
   return (
-    <div className="userAction__wrapper" ref={wrapperRef}>
+    <div className="staffAction__wrapper" ref={wrapperRef}>
       <button
         type="button"
-        className="userAction__button"
+        className="staffAction__button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
       >
         Action
-        <FaChevronDown className="userAction__icon" />
+        <FaChevronDown className="staffAction__icon" />
       </button>
 
-      <div className={`userAction__menu ${open ? "userAction__menuOpen" : ""}`}>
+      <div className={`staffAction__menu ${open ? "staffAction__menuOpen" : ""}`}>
         {canEdit && (
           <button
             type="button"
-            className="userAction__item userAction__itemEdit"
+            className="staffAction__item staffAction__itemEdit"
             onClick={() => {
               setOpen(false);
               onEdit();
@@ -62,7 +62,7 @@ export default function RowActionMenu({ onEdit, onDelete, canEdit = true, canDel
         {canDelete && (
           <button
             type="button"
-            className="userAction__item userAction__itemDelete"
+            className="staffAction__item staffAction__itemDelete"
             onClick={() => {
               setOpen(false);
               onDelete();

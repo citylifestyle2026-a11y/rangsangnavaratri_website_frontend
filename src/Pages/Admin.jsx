@@ -6,7 +6,7 @@ import CommonPageHeader from "../Components/CommonPageHeader";
 import CommonListLayout from "../Components/CommonListLayout";
 import EditAdminModal from "../Components/EditAdminModal";
 import CreateAdminModal from "../Components/CreateAdminModal";
-import DeleteUserModal from "../Components/DeleteUserModal";
+import DeleteConfirmModal from "../Components/DeleteConfirmModal";
 import { getAllAdmins, deleteAdmin } from "../redux/admin/adminThunk";
 import { clearAdminState } from "../redux/admin/adminSlice";
 import { showError, showSuccess } from "../utilits/toast";
@@ -44,7 +44,7 @@ export default function Admin() {
   const [deleteAdminName, setDeleteAdminName] = useState("");
 
   // Tracks which row's Action dropdown is currently open — same pattern
-  // as openActionMenuId in Pages/User.jsx.
+  // as openActionMenuId in Pages/Staff.jsx.
   const [openActionMenuId, setOpenActionMenuId] = useState(null);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function Admin() {
   }, [dispatch]);
 
   // Ref for detecting outside clicks to close the action dropdown —
-  // same pattern as actionMenuRef in Pages/User.jsx.
+  // same pattern as actionMenuRef in Pages/Staff.jsx.
   const actionMenuRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -126,7 +126,7 @@ export default function Admin() {
   };
 
   // Column configuration passed to CommonTable, following the same
-  // pattern as userTableColumns in Pages/User.jsx.
+  // pattern as staffTableColumns in Pages/Staff.jsx.
   const adminTableColumns = useMemo(() => [
     {
       key: "name",
@@ -193,8 +193,8 @@ export default function Admin() {
           return <span className="adminPage__noAction">-</span>;
         }
 
-        // Action dropdown — same structure/behavior as the userAction__
-        // menu in Pages/User.jsx, scoped under the adminAction__ prefix.
+        // Action dropdown — same structure/behavior as the staffAction__
+        // menu in Pages/Staff.jsx, scoped under the adminAction__ prefix.
         return (
           <div
             className="adminAction__wrapper"
@@ -281,8 +281,8 @@ export default function Admin() {
           )}
 
           {isDeleteOpen && (
-            <DeleteUserModal
-              userName={deleteAdminName}
+            <DeleteConfirmModal
+              itemName={deleteAdminName}
               entityLabel="admin"
               onClose={handleCloseDeleteModal}
               onDelete={handleDeleteConfirm}

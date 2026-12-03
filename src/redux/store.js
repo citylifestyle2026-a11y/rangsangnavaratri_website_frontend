@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from './auth/authSlice';
-import userReducer from './user/userSlice';
+import staffReducer from './staff/staffSlice';
 import eventReducer from './event/eventSlice';
 import ticketTypeReducer from "./ticketType/ticketTypeSlice";
 import bookingReducer from '../redux/booking/bookingSlice';
@@ -18,7 +18,7 @@ import incomeReducer from "./income/incomeSlice";
 export const store = configureStore({
     reducer: {
         auth: authReducer,
-        user: userReducer,
+        staff: staffReducer,
         event: eventReducer,
         ticketType: ticketTypeReducer,
         booking: bookingReducer,

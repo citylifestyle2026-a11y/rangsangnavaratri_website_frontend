@@ -1,13 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
-  createUser,
-  getUsers,
-  updateUser,
-  deleteUser,
-} from "./userThunk";
+  createStaff,
+  fetchStaff,
+  updateStaff,
+  deleteStaff,
+} from "./staffThunk";
 
 const initialState = {
-  users: [],
+  staff: [],
   pagination: {},
 
   loading: false,
@@ -16,12 +16,12 @@ const initialState = {
   message: "",
 };
 
-const userSlice = createSlice({
-  name: "user",
+const staffSlice = createSlice({
+  name: "staff",
   initialState,
 
   reducers: {
-    clearUserState: (state) => {
+    clearStaffState: (state) => {
       state.loading = false;
       state.error = null;
       state.success = false;
@@ -30,82 +30,82 @@ const userSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    // ================= CREATE USER =================
+    // ================= CREATE STAFF =================
     builder
-      .addCase(createUser.pending, (state) => {
+      .addCase(createStaff.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(createUser.fulfilled, (state, action) => {
+      .addCase(createStaff.fulfilled, (state, action) => {
         state.loading = false;
         state.success = true;
         state.message = action.payload.message;
 
-        state.users.unshift(action.payload.data);
+        state.staff.unshift(action.payload.data);
       })
-      .addCase(createUser.rejected, (state, action) => {
+      .addCase(createStaff.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 
-    // ================= GET USERS =================
+    // ================= FETCH STAFF =================
     builder
-      .addCase(getUsers.pending, (state) => {
+      .addCase(fetchStaff.pending, (state) => {
         state.loading = true;
       })
-      .addCase(getUsers.fulfilled, (state, action) => {
+      .addCase(fetchStaff.fulfilled, (state, action) => {
         state.loading = false;
 
-        state.users = action.payload.data.users;
+        state.staff = action.payload.data.users;
         state.pagination = action.payload.data.pagination;
       })
-      .addCase(getUsers.rejected, (state, action) => {
+      .addCase(fetchStaff.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 
-    // ================= UPDATE USER =================
+    // ================= UPDATE STAFF =================
     builder
-      .addCase(updateUser.pending, (state) => {
+      .addCase(updateStaff.pending, (state) => {
         state.loading = true;
       })
-      .addCase(updateUser.fulfilled, (state, action) => {
+      .addCase(updateStaff.fulfilled, (state, action) => {
         state.loading = false;
         state.success = true;
         state.message = action.payload.message;
 
-        state.users = state.users.map((user) =>
-          user._id === action.payload.data._id
+        state.staff = state.staff.map((staff) =>
+          staff._id === action.payload.data._id
             ? action.payload.data
-            : user
+            : staff
         );
       })
-      .addCase(updateUser.rejected, (state, action) => {
+      .addCase(updateStaff.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 
-    // ================= DELETE USER =================
+    // ================= DELETE STAFF =================
     builder
-      .addCase(deleteUser.pending, (state) => {
+      .addCase(deleteStaff.pending, (state) => {
         state.loading = true;
       })
-      .addCase(deleteUser.fulfilled, (state, action) => {
+      .addCase(deleteStaff.fulfilled, (state, action) => {
         state.loading = false;
         state.success = true;
         state.message = action.payload.message;
 
-        state.users = state.users.filter(
-          (user) => user._id !== action.meta.arg
+        state.staff = state.staff.filter(
+          (staff) => staff._id !== action.meta.arg
         );
       })
-      .addCase(deleteUser.rejected, (state, action) => {
+      .addCase(deleteStaff.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });
 },
 });
 
-export const { clearUserState } = userSlice.actions;
+export const { clearStaffState } = staffSlice.actions;
 
-export default userSlice.reducer;
+export default staffSlice.reducer;

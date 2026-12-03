@@ -1,67 +1,67 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
-  createUserApi,
-  getUsersApi,
-  updateUserApi,
-  deleteUserApi,
-} from "../../services/userService";
+  createStaffApi,
+  getStaffApi,
+  updateStaffApi,
+  deleteStaffApi,
+} from "../../services/staffService";
 import { getApiErrorMessage, UPLOAD_NETWORK_MESSAGE } from "../../utilits/apiError";
 
-// ==================== CREATE USER ====================
-export const createUser = createAsyncThunk(
-  "user/createUser",
+// ==================== CREATE STAFF ====================
+export const createStaff = createAsyncThunk(
+  "staff/createStaff",
   async (data, thunkAPI) => {
     try {
-      const response = await createUserApi(data);
+      const response = await createStaffApi(data);
       return response.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        getApiErrorMessage(error, "Failed to create user", { networkMessage: UPLOAD_NETWORK_MESSAGE })
+        getApiErrorMessage(error, "Failed to create staff", { networkMessage: UPLOAD_NETWORK_MESSAGE })
       );
     }
   }
 );
 
-// ==================== GET USERS ====================
-export const getUsers = createAsyncThunk(
-  "user/getUsers",
+// ==================== FETCH STAFF ====================
+export const fetchStaff = createAsyncThunk(
+  "staff/fetchStaff",
   async (params, thunkAPI) => {
     try {
-      const response = await getUsersApi(params);
+      const response = await getStaffApi(params);
       return response.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        getApiErrorMessage(error, "Failed to fetch users")
+        getApiErrorMessage(error, "Failed to fetch staff")
       );
     }
   }
 );
 
-// ==================== UPDATE USER ====================
-export const updateUser = createAsyncThunk(
-  "user/updateUser",
+// ==================== UPDATE STAFF ====================
+export const updateStaff = createAsyncThunk(
+  "staff/updateStaff",
   async ({ id, data }, thunkAPI) => {
     try {
-      const response = await updateUserApi(id, data);
+      const response = await updateStaffApi(id, data);
       return response.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        getApiErrorMessage(error, "Failed to update user", { networkMessage: UPLOAD_NETWORK_MESSAGE })
+        getApiErrorMessage(error, "Failed to update staff", { networkMessage: UPLOAD_NETWORK_MESSAGE })
       );
     }
   }
 );
 
-// ==================== DELETE USER ====================
-export const deleteUser = createAsyncThunk(
-  "user/deleteUser",
+// ==================== DELETE STAFF ====================
+export const deleteStaff = createAsyncThunk(
+  "staff/deleteStaff",
   async (id, thunkAPI) => {
     try {
-      const response = await deleteUserApi(id);
+      const response = await deleteStaffApi(id);
       return response.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        getApiErrorMessage(error, "Failed to delete user")
+        getApiErrorMessage(error, "Failed to delete staff")
       );
     }
   }

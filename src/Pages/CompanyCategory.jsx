@@ -17,7 +17,7 @@ import CommonSearch from "../Components/CommonSearch";
 import CommonSelect from "../Components/CommonSelect";
 import CommonTable from "../Components/CommonTable";
 import CommonPagination from "../Components/CommonPagination";
-import DeleteUserModal from "../Components/DeleteUserModal";
+import DeleteConfirmModal from "../Components/DeleteConfirmModal";
 import CreateCompanyCategoryModal from "../Components/CreateCompanyCategoryModal";
 
 import {
@@ -31,7 +31,7 @@ import "../assets/CSS/CompanyCategory.css";
 
 // Options for the "rows per page" select. Lives in the page (not inside
 // CommonSelect) since CommonSelect must never hardcode page-specific
-// options — same as ROWS_PER_PAGE_OPTIONS in Pages/User.jsx/ContactList.jsx.
+// options — same as ROWS_PER_PAGE_OPTIONS in Pages/Staff.jsx/ContactList.jsx.
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
   value: n,
   label: String(n),
@@ -59,7 +59,7 @@ export default function CompanyCategory() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   // searchTerm tracks the raw input value; search is the debounced value
-  // actually sent to the API — same pattern as User.jsx/ContactList.jsx.
+  // actually sent to the API — same pattern as Staff.jsx/ContactList.jsx.
   const [searchTerm, setSearchTerm] = useState("");
   const [search, setSearch] = useState("");
 
@@ -112,7 +112,7 @@ export default function CompanyCategory() {
   }, [dispatch, currentPage, rowsPerPage, search, sortBy, sortOrder]);
 
   // Ref for detecting outside clicks to close the action dropdown —
-  // same pattern as actionMenuRef in Pages/User.jsx/ContactList.jsx.
+  // same pattern as actionMenuRef in Pages/Staff.jsx/ContactList.jsx.
   const actionMenuRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -389,8 +389,8 @@ export default function CompanyCategory() {
                 }
               }}
             >
-              <DeleteUserModal
-                userName={deleteCategoryName}
+              <DeleteConfirmModal
+                itemName={deleteCategoryName}
                 entityLabel="company category"
                 onClose={handleCloseDeleteModal}
                 onDelete={handleDeleteConfirm}

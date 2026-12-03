@@ -6,7 +6,7 @@ import { FaSort } from "react-icons/fa";
  * ------------------------------------------------------------------
  * A generic, presentation-only table used to remove duplicated table
  * markup (thead/tbody/loading/empty states) across pages such as
- * User, Event, Booking and Entry Report.
+ * Staff, Event, Booking and Entry Report.
  *
  * IMPORTANT: This component intentionally contains NO page-specific
  * data, API calls, Redux logic or business logic. Every page keeps
@@ -39,7 +39,7 @@ import { FaSort } from "react-icons/fa";
  * emptyMessage?: React.ReactNode       // shown when data.length === 0 (default: "No records found.")
  *
  * tableClassName?: string              // className applied to the <table> element
- *                                       // (drives all existing page-specific CSS, e.g. "userPage__table")
+ *                                       // (drives all existing page-specific CSS, e.g. "staffPage__table")
  * theadRowClassName?: string           // className applied to the header <tr>
  * thContentClassName?: string          // className applied to the <span> wrapping each header's content
  * sortIconClassName?: string           // className applied to the <FaSort /> icon

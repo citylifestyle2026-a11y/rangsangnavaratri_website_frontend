@@ -1,10 +1,10 @@
-.userPage__page {
+.staffPage__page {
   min-height: 100vh;
   background-color: #f7f7f9;
   /* overflow-x: hidden; */
 }
 
-.userPage__mainArea {
+.staffPage__mainArea {
   margin-left: 240px;
   min-height: 100vh;
   min-width: 0;
@@ -13,13 +13,13 @@
   flex-direction: column;
 }
 
-.userPage__content {
+.staffPage__content {
   flex: 1;
   min-width: 0;
   padding: 28px 36px 50px 36px;
 }
 
-.userPage__topRow {
+.staffPage__topRow {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -28,14 +28,14 @@
   margin-bottom: 24px;
 }
 
-.userPage__pageTitle {
+.staffPage__pageTitle {
   color: #1b2a4e;
   font-size: 24px;
   font-weight: 800;
   margin: 0 0 4px 0;
 }
 
-.userPage__breadcrumb {
+.staffPage__breadcrumb {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -43,11 +43,11 @@
   color: #9a9ca8;
 }
 
-.userPage__breadcrumbActive {
+.staffPage__breadcrumbActive {
   color: var(--admin-link);
 }
 
-.userPage__createButton {
+.staffPage__createButton {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -63,12 +63,12 @@
   white-space: nowrap;
 }
 
-.userPage__createButton:hover {
+.staffPage__createButton:hover {
   background-color: var(--admin-accent-strong);
   transform: translateY(-1px);
 }
 
-.userPage__tableCard {
+.staffPage__tableCard {
   background-color: #ffffff;
   border-radius: 14px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -77,7 +77,7 @@
   overflow: visible;
 }
 
-.userPage__tableControls {
+.staffPage__tableControls {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -85,7 +85,7 @@
   margin-bottom: 22px;
 }
 
-.userPage__rowsSelect {
+.staffPage__rowsSelect {
   padding: 10px 14px;
   border: none;
   background-color: #f2f3f6;
@@ -97,7 +97,7 @@
   min-width: 90px;
 }
 
-.userPage__searchBox {
+.staffPage__searchBox {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -107,13 +107,13 @@
   width: 260px;
 }
 
-.userPage__searchBox svg {
+.staffPage__searchBox svg {
   color: #9a9ca8;
   font-size: 15px;
   flex-shrink: 0;
 }
 
-.userPage__searchInput {
+.staffPage__searchInput {
   border: none;
   background: transparent;
   outline: none;
@@ -122,12 +122,12 @@
   width: 100%;
 }
 
-.userPage__searchInput::placeholder {
+.staffPage__searchInput::placeholder {
   color: #a7abbd;
 }
 
 /* Only this element scrolls horizontally on mobile */
-.userPage__tableWrapper {
+.staffPage__tableWrapper {
   width: 100%;
   position: relative;
   overflow-x: auto;
@@ -139,13 +139,13 @@
   box-sizing: border-box;
 }
 
-.userPage__table {
+.staffPage__table {
   width: 100%;
   border-collapse: collapse;
   min-width: 820px;
 }
 
-.userPage__table thead th {
+.staffPage__table thead th {
   text-align: left;
   font-size: 12px;
   font-weight: 600;
@@ -157,18 +157,18 @@
   white-space: nowrap;
 }
 
-.userPage__thContent {
+.staffPage__thContent {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.userPage__sortIcon {
+.staffPage__sortIcon {
   font-size: 10px;
   color: #c4c6d2;
 }
 
-.userPage__table tbody td {
+.staffPage__table tbody td {
   padding: 16px 14px;
   font-size: 14px;
   color: #3a3d4d;
@@ -177,11 +177,11 @@
   white-space: nowrap;
 }
 
-.userPage__table tbody tr:last-child td {
+.staffPage__table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.userPage__avatar {
+.staffPage__avatar {
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -189,13 +189,13 @@
   text-align: left;
 }
 
-.userPage__userName {
+.staffPage__staffName {
   font-weight: 600;
   color: #1b2a4e;
 }
 
 @media (max-width: 1023px) {
-  .userPage__mainArea {
+  .staffPage__mainArea {
     margin-left: 0;
   }
 }
@@ -203,38 +203,38 @@
 /* Match the tiered scale used on Entry Report: title/card/table ease down
    gradually instead of jumping straight from desktop to the mobile tier. */
 @media (max-width: 1200px) {
-  .userPage__content {
+  .staffPage__content {
     padding: 24px 24px 40px 24px;
   }
 }
 
 @media (max-width: 992px) {
-  .userPage__pageTitle {
+  .staffPage__pageTitle {
     font-size: 22px;
   }
 
-  .userPage__tableCard {
+  .staffPage__tableCard {
     padding: 20px;
   }
 
-  .userPage__table thead th,
-  .userPage__table tbody td {
+  .staffPage__table thead th,
+  .staffPage__table tbody td {
     padding: 12px 12px;
   }
 }
 
 /* Tablet: 768px - 1024px */
 @media (max-width: 1024px) and (min-width: 768px) {
-  .userPage__tableControls {
+  .staffPage__tableControls {
     flex-wrap: wrap;
     row-gap: 12px;
   }
 
-  .userPage__rowsSelect {
+  .staffPage__rowsSelect {
     flex: 0 1 140px;
   }
 
-  .userPage__searchBox {
+  .staffPage__searchBox {
     flex: 1 1 220px;
     min-width: 0;
   }
@@ -242,86 +242,86 @@
 
 /* Mobile: below 768px */
 @media (max-width: 767px) {
-  .userPage__content {
+  .staffPage__content {
     padding: 22px 18px 40px 18px;
   }
 
-  .userPage__pageTitle {
+  .staffPage__pageTitle {
     font-size: 19px;
   }
 
-  .userPage__breadcrumb {
+  .staffPage__breadcrumb {
     font-size: 12px;
   }
 
-  .userPage__tableCard {
+  .staffPage__tableCard {
     padding: 16px;
     border-radius: 12px;
   }
 
-  .userPage__table thead th {
+  .staffPage__table thead th {
     font-size: 11px;
     padding: 10px 10px;
   }
 
-  .userPage__table tbody td {
+  .staffPage__table tbody td {
     font-size: 13px;
     padding: 11px 10px;
   }
 
-  .userPage__topRow {
+  .staffPage__topRow {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .userPage__createButton {
+  .staffPage__createButton {
     width: 100%;
     justify-content: center;
   }
 
-  .userPage__pageTitle,
-  .userPage__breadcrumb {
+  .staffPage__pageTitle,
+  .staffPage__breadcrumb {
     overflow-wrap: break-word;
     word-break: break-word;
   }
 
-  .userPage__tableControls {
+  .staffPage__tableControls {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .userPage__rowsSelect {
+  .staffPage__rowsSelect {
     width: 100%;
   }
 
-  .userPage__searchBox {
+  .staffPage__searchBox {
     width: 100%;
   }
 
-  .userPage__table td,
-  .userPage__table th {
+  .staffPage__table td,
+  .staffPage__table th {
     overflow-wrap: break-word;
   }
 }
 
 @media (max-width: 380px) {
-  .userPage__content {
+  .staffPage__content {
     padding: 18px 14px 32px 14px;
   }
 
-  .userPage__tableCard {
+  .staffPage__tableCard {
     padding: 14px;
   }
 }
 
-/* ===== Action Dropdown (userAction__ prefix, already unique) ===== */
+/* ===== Action Dropdown (staffAction__ prefix, already unique) ===== */
 
-.userAction__wrapper {
+.staffAction__wrapper {
   position: relative;
   display: inline-block;
 }
 
-.userAction__button {
+.staffAction__button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -337,17 +337,17 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.userAction__button:hover {
+.staffAction__button:hover {
   background-color: #f8fafc;
   border-color: #d7dae1;
 }
 
-.userAction__icon {
+.staffAction__icon {
   font-size: 11px;
   color: #9a9ca8;
 }
 
-.userAction__menu {
+.staffAction__menu {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -363,13 +363,13 @@
   z-index: 99999;
 }
 
-.userAction__menuOpen {
+.staffAction__menuOpen {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 
-.userAction__item {
+.staffAction__item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -387,24 +387,24 @@
   white-space: nowrap;
 }
 
-.userAction__item:hover {
+.staffAction__item:hover {
   background-color: #f8fafc;
 }
 
-.userAction__itemIcon {
+.staffAction__itemIcon {
   font-size: 13px;
   flex-shrink: 0;
 }
 
-.userAction__itemIconEdit {
+.staffAction__itemIconEdit {
   color: var(--admin-accent);
 }
 
-.userAction__itemIconDelete {
+.staffAction__itemIconDelete {
   color: #e0331e;
 }
 
-.userAction__divider {
+.staffAction__divider {
   height: 1px;
   background-color: #f0f1f4;
   margin: 4px 2px;

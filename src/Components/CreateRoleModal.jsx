@@ -4,6 +4,7 @@ import { getPermissionsApi } from "../services/permissionService";
 import { createRoleApi, updateRoleApi } from "../services/roleService";
 import { getApiErrorMessage } from "../utilits/apiError";
 import { showError } from "../utilits/toast";
+import { permissionLabel } from "../utilits/permissions";
 import "../assets/CSS/CreateRoleModal.css";
 
 // Add / Edit Role. The permission list comes from the Permissions page data,
@@ -177,7 +178,7 @@ export default function CreateRoleModal({
                         htmlFor={`roleModalPerm-${permission._id}`}
                         className="roleModalPermissionLabel"
                       >
-                        {permission.name}
+                        {permissionLabel(permission.name)}
                       </label>
                     </div>
                   ))}

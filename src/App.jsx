@@ -12,7 +12,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 
 import Login from "./Pages/Login";
 import DashboardPage from "./Pages/DashboardPage";
-import User from "./Pages/User";
+import Staff from "./Pages/Staff";
 import Role from "./Pages/Role";
 import Permission from "./Pages/Permission";
 import Event from "./Pages/Event";
@@ -34,6 +34,7 @@ import TopProgressLoader from "./Components/TopProgressLoader";
 import NoAccess from "./Pages/NoAccess";
 import Crew from "./Pages/Crew";
 import CrewCategory from "./Pages/CrewCategory";
+import Home from "./Pages/Home";
 import { ACCESS, NO_ACCESS_PATH } from "./utilits/permissions";
 
 // Sets the browser tab title ("Crew Members | Shubh Avsar") and the favicon,
@@ -95,9 +96,9 @@ function App() {
         <TopProgressLoader />
 
         <Routes>
-          {/* Public pages: /login and /r/:token. "/" and the old /home go to login. */}
+          {/* Public pages: /home, /login, and /r/:token. The root remains login. */}
           <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/home" element={<Navigate to="/login" replace />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/login" element={<Login />} />
 
           {/* Public ticket-registration link opened from WhatsApp. */}
@@ -117,8 +118,10 @@ function App() {
           </Route>
 
           <Route element={<ProtectedRoute {...ACCESS.user} />}>
-            <Route path="/user" element={<User />} />
+            <Route path="/staff" element={<Staff />} />
           </Route>
+
+          <Route path="/user" element={<Navigate to="/staff" replace />} />
 
           <Route element={<ProtectedRoute {...ACCESS.role} />}>
             <Route path="/role" element={<Role />} />

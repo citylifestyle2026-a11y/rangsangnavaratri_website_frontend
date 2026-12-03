@@ -17,7 +17,7 @@ import CommonSelect from "../Components/CommonSelect";
 import CommonTable from "../Components/CommonTable";
 import CommonEmptyState from "../Components/CommonEmptyState";
 import CommonPagination from "../Components/CommonPagination";
-import DeleteUserModal from "../Components/DeleteUserModal";
+import DeleteConfirmModal from "../Components/DeleteConfirmModal";
 import CreateContactModal from "../Components/CreateContactModal";
 import ContactDetailsModal from "../Components/ContactDetailsModal";
 import CommonExportButton from "../Components/CommonExportButton";
@@ -37,7 +37,7 @@ import "../assets/CSS/ContactList.css";
 
 // Options for the "rows per page" select. Lives in the page (not inside
 // CommonSelect) since CommonSelect must never hardcode page-specific
-// options — same as ROWS_PER_PAGE_OPTIONS in Pages/User.jsx.
+// options — same as ROWS_PER_PAGE_OPTIONS in Pages/Staff.jsx.
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 20, 50, 100].map((n) => ({
   value: n,
   label: String(n),
@@ -78,7 +78,7 @@ export default function ContactList() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   // searchTerm tracks the raw input value; search is the debounced value
-  // actually sent to the API — same pattern as User.jsx/Event.jsx.
+  // actually sent to the API — same pattern as Staff.jsx/Event.jsx.
   const [searchTerm, setSearchTerm] = useState("");
   const [search, setSearch] = useState("");
 
@@ -102,7 +102,7 @@ export default function ContactList() {
 
   // Create/Edit modal state — a single modal instance handles both modes
   // (see CreateContactModal's own isEditMode prop), same pattern as
-  // CreateUserModal.jsx.
+  // CreateStaffModal.jsx.
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [formModalMode, setFormModalMode] = useState("create");
   const [selectedContact, setSelectedContact] = useState(null);
@@ -176,7 +176,7 @@ export default function ContactList() {
   }, [dispatch]);
 
   // Ref for detecting outside clicks to close the action dropdown —
-  // same pattern as actionMenuRef in Pages/User.jsx.
+  // same pattern as actionMenuRef in Pages/Staff.jsx.
   const actionMenuRef = useRef(null);
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -292,7 +292,7 @@ export default function ContactList() {
 
       // Refetch using the list's CURRENT page/limit/search/sort/filters
       // rather than resetting them, so a delete doesn't yank the admin
-      // back to page 1 — same reasoning as User.jsx's delete flow.
+      // back to page 1 — same reasoning as Staff.jsx's delete flow.
       const params = {
         page: currentPage,
         limit: rowsPerPage,
@@ -660,8 +660,8 @@ const sortedReferenceFilterOptions = useMemo(
                 }
               }}
             >
-              <DeleteUserModal
-                userName={deleteContactName}
+              <DeleteConfirmModal
+                itemName={deleteContactName}
                 entityLabel="contact"
                 onClose={handleCloseDeleteModal}
                 onDelete={handleDeleteConfirm}

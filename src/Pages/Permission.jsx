@@ -20,7 +20,8 @@ import { getApiErrorMessage } from "../utilits/apiError";
 import { showError } from "../utilits/toast";
 import { showSuccessDialog } from "../utilits/alerts";
 import { formatDateTime } from "../utilits/DateFormat";
-import "../assets/CSS/User.css";
+import { permissionLabel } from "../utilits/permissions";
+import "../assets/CSS/Staff.css";
 import "../assets/CSS/ManagePages.css";
 
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 25, 50, 100].map((n) => ({
@@ -152,7 +153,7 @@ export default function Permission() {
           <input
             type="checkbox"
             className="manage__checkbox"
-            aria-label={`Select ${permission.name}`}
+            aria-label={`Select ${permissionLabel(permission.name)}`}
             checked={selectedIds.includes(permission._id)}
             onChange={() => toggleOne(permission._id)}
           />
@@ -161,7 +162,7 @@ export default function Permission() {
       {
         key: "name",
         label: "Name",
-        render: (permission) => <span className="manage__name">{permission.name}</span>,
+        render: (permission) => <span className="manage__name">{permissionLabel(permission.name)}</span>,
       },
       { key: "guard", label: "Guard", render: (permission) => permission.guard || "web" },
       { key: "created", label: "Created", render: (permission) => formatDateTime(permission.createdAt) },
@@ -192,9 +193,9 @@ export default function Permission() {
 
   return (
     <CommonListLayout
-      pageClassName="userPage__page"
-      mainAreaClassName="userPage__mainArea"
-      contentClassName="userPage__content"
+      pageClassName="staffPage__page"
+      mainAreaClassName="staffPage__mainArea"
+      contentClassName="staffPage__content"
       headerTitle="Permission"
       outsideMainArea={
         <>
@@ -234,24 +235,24 @@ export default function Permission() {
       }
     >
       <CommonPageHeader
-        containerClassName="userPage__topRow"
+        containerClassName="staffPage__topRow"
         title="Permission"
-        titleClassName="userPage__pageTitle"
+        titleClassName="staffPage__pageTitle"
         titleStyle={{ textAlign: "start", display: "block" }}
         breadcrumb={
-          <div className="userPage__breadcrumb">
+          <div className="staffPage__breadcrumb">
             <Link to="/dashboard">
               <span style={{ color: "#9a9ca8" }}>Dashboard</span>
             </Link>
             <span>-</span>
-            <span className="userPage__breadcrumbActive">Permission</span>
+            <span className="staffPage__breadcrumbActive">Permission</span>
           </div>
         }
         actions={
           selectedIds.length > 0 && canDelete ? (
             <button
               type="button"
-              className="userPage__createButton"
+              className="staffPage__createButton"
               onClick={() => setDeleteTarget({ bulk: true })}
             >
               Delete Selected
@@ -259,7 +260,7 @@ export default function Permission() {
           ) : canCreate ? (
             <button
               type="button"
-              className="userPage__createButton"
+              className="staffPage__createButton"
               onClick={() => setFormModal({ permission: null })}
             >
               <FaPlus />
@@ -269,10 +270,10 @@ export default function Permission() {
         }
       />
 
-      <div className="userPage__tableCard appCard">
-        <div className="userPage__tableControls">
+      <div className="staffPage__tableCard appCard">
+        <div className="staffPage__tableControls">
           <CommonSelect
-            className="userPage__rowsSelect"
+            className="staffPage__rowsSelect"
             value={rowsPerPage}
             onChange={(e) => {
               setRowsPerPage(Number(e.target.value));
@@ -282,8 +283,8 @@ export default function Permission() {
           />
 
           <CommonSearch
-            containerClassName="userPage__searchBox"
-            inputClassName="userPage__searchInput"
+            containerClassName="staffPage__searchBox"
+            inputClassName="staffPage__searchInput"
             icon={<FaSearch />}
             type="text"
             placeholder="Search..."
@@ -292,7 +293,7 @@ export default function Permission() {
           />
         </div>
 
-        <div className="userPage__tableWrapper">
+        <div className="staffPage__tableWrapper">
           <CommonTable
             columns={columns}
             data={permissions}
@@ -301,9 +302,9 @@ export default function Permission() {
             loadingMessage="Loading permissions..."
             error={error}
             emptyMessage="No permissions found."
-            tableClassName="userPage__table"
-            thContentClassName="userPage__thContent"
-            sortIconClassName="userPage__sortIcon"
+            tableClassName="staffPage__table"
+            thContentClassName="staffPage__thContent"
+            sortIconClassName="staffPage__sortIcon"
           />
         </div>
 

@@ -1,23 +1,23 @@
 import api from "../api/axios";
 
-// Create User
-export const createUserApi = (data) => {
-  return api.post("/users", data);
+// Create Staff
+export const createStaffApi = (data) => {
+  return api.post("/staff", data);
 };
 
-// Get Users
-export const getUsersApi = (params) => {
-  return api.get("/users", {
+// Get Staff
+export const getStaffApi = (params) => {
+  return api.get("/staff", {
     params,
   });
 };
 
-// Update User
-export const updateUserApi = (id, data) => {
-  return api.put(`/users/${id}`, data);
+// Update Staff
+export const updateStaffApi = (id, data) => {
+  return api.put(`/staff/${id}`, data);
 };
 
-// Delete User
-export const deleteUserApi = (id) => {
-  return api.delete(`/users/${id}`);
+// Delete Staff
+export const deleteStaffApi = (id) => {
+  return api.delete(`/staff/${id}`);
 };

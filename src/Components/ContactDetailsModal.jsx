@@ -4,7 +4,7 @@ import { FaTimes } from "react-icons/fa";
 import "../assets/CSS/ContactDetailsModal.css";
 
 // Same "-" fallback + DD-MM-YYYY formatting convention already used across
-// the admin list pages (see Pages/User.jsx's created-date formatting).
+// the admin list pages (see Pages/Staff.jsx's created-date formatting).
 const formatDate = (value) => {
   if (!value) return "-";
   const date = new Date(value);

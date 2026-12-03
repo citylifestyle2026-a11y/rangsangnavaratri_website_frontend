@@ -165,7 +165,7 @@ export default function Header({ title = "Dashboard" }) {
     setOpenScanner(true);
   };
 
-  // Profile image — same field/fallback pattern already used in User.jsx's
+  // Profile image — same field/fallback pattern already used in Staff.jsx's
   // list view (user.profileImage || LOGO_AVATAR), except the generated
   // avatar's initials are now based on the CURRENT user's own name
   // (falls back to "U" only if no name is available yet) instead of a
