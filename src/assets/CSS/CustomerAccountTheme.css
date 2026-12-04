@@ -1,0 +1,66 @@
+.publicSite.customerAccount {
+  background: radial-gradient(ellipse at 85% 10%, #822a4b55, transparent 38rem), #0b1a39;
+}
+
+.customerAccount > main {
+  --color-bg: #0b1a39;
+  --color-surface: #152442;
+  --color-heading: #fff6e7;
+  --color-text: #e9e1db;
+  --color-muted: #c2c7d4;
+  --color-border: #665643;
+  --color-primary: #f2be36;
+  --color-primary-hover: #ffda73;
+  --color-primary-pressed: #dfac2b;
+  --color-primary-soft: #3d3044;
+  --color-on-dark: #0b1a39;
+  --color-focus-ring: #f2be3633;
+  --color-danger: #ffa6b5;
+  --color-danger-soft: #492639;
+  --color-success: #a5e2c6;
+  --color-success-soft: #183b35;
+  --color-warning: #ffda73;
+  --color-warning-soft: #443723;
+  padding-top: clamp(2rem, 5vw, 4rem);
+}
+.customerAccount main h1 {
+  font: 700 clamp(2.2rem, 4vw, 3.6rem)/1.1 Georgia, serif;
+  letter-spacing: -.035em;
+}
+.customerAccount :is(.ticketCard, .notificationCard, .customerProfileCard, .ticketEmpty, .notificationsEmpty) {
+  background: linear-gradient(135deg, #34253e, #152442 55%, #101d36);
+  border-radius: 1.15rem;
+  box-shadow: 0 16px 36px #030b1c44;
+  padding: clamp(1.2rem, 2.6vw, 2rem);
+}
+.customerAccount .customerProfileCard__heading h2 { color: #f2be36; font-family: Georgia, serif; font-size: 1.55rem; }
+.customerAccount .customerProfileAvatar { box-shadow: 0 0 0 2px #f2be3677; }
+.customerAccount .ticketQr { background: white; padding: .4rem; }
+.customerAccount main :focus-visible { outline-color: #f2be36; }
+
+.siteProfileMenu .siteAvatarButton {
+  padding: .2rem .48rem .2rem .2rem;
+  border: 1px solid #f2be3677;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #822a4b, #0b1a39 75%);
+  color: #f2be36;
+}
+.siteProfileMenu .siteAvatarButton:is(:hover, [aria-expanded="true"]) { border-color: #f2be36; box-shadow: 0 0 16px #f2be3626; }
+.siteProfileMenu .siteAvatarButton :is(img, span) { background: #50263f; color: #fff4d6; border: 1px solid #f2be3688; }
+.siteProfileMenu .siteProfileDropdown {
+  width: min(16rem, calc(100vw - 2rem));
+  min-width: 0;
+  padding: .5rem;
+  background: linear-gradient(145deg, #38243c, #0b1a39 72%);
+  border: 1px solid #f2be3666;
+  border-radius: 1rem;
+  box-shadow: 0 16px 40px #040a19aa;
+}
+.siteProfileMenu .siteProfileDropdownUserName { color: #fff4df; font: 700 1.25rem Georgia, serif; padding: .65rem .8rem .85rem; border-bottom: 1px solid #f2be3638; margin-bottom: .35rem; }
+.siteProfileMenu .siteProfileDropdown button { color: #fff4df; border-radius: .6rem; min-height: 44px; }
+.siteProfileMenu .siteProfileDropdown svg { color: #f2be36; }
+.siteProfileMenu .siteProfileDropdown button:is(:hover, :focus-visible, [aria-current]) { color: #ffe09a; background: #f2be361b; }
+.siteProfileMenu .siteProfileDropdown button[aria-current] { box-shadow: inset 2px 0 #f2be36; }
+.siteProfileMenu .siteMenuDivider { background: #f2be3638; }
+.siteProfileMenu .siteLogoutItem, .siteProfileMenu .siteLogoutItem svg { color: #ffb6c2; }
+.accountUnread { margin-left: auto; border-radius: 1rem; padding: .1rem .45rem; background: #f2be36; color: #0b1a39; font-size: .75rem; }

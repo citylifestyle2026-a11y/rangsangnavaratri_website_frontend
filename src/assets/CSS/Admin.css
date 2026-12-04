@@ -63,11 +63,19 @@
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.15s ease;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .adminPage__createButton:hover {
   background-color: var(--admin-accent-strong);
   transform: translateY(-1px);
+}
+
+.adminPage__headerActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .adminPage__breadcrumbActive {

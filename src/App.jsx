@@ -35,7 +35,20 @@ import NoAccess from "./Pages/NoAccess";
 import Crew from "./Pages/Crew";
 import CrewCategory from "./Pages/CrewCategory";
 import Home from "./Pages/Home";
+import PublicEventDetails from "./Pages/PublicEventDetails";
+import ReservePass from "./Pages/ReservePass";
+import PolicyPage from "./Pages/PolicyPage";
 import { ACCESS, NO_ACCESS_PATH } from "./utilits/permissions";
+import Signup from "./Pages/Signup";
+import CustomerLogin from "./Pages/CustomerLogin";
+import CustomerForgotPassword from "./Pages/CustomerForgotPassword";
+import MyTickets from "./Pages/MyTickets";
+import CustomerRoute from "./routes/CustomerRoute";
+import CustomerNotifications from "./Pages/CustomerNotifications";
+import CustomerNotificationsAdmin from "./Pages/CustomerNotificationsAdmin";
+import MyProfile from "./Pages/MyProfile";
+import CustomerTicketDetails from "./Pages/CustomerTicketDetails";
+import TransferTicket from "./Pages/TransferTicket";
 
 // Sets the browser tab title ("Crew Members | Shubh Avsar") and the favicon,
 // and updates the title on every page change.
@@ -99,7 +112,23 @@ function App() {
           {/* Public pages: /home, /login, and /r/:token. The root remains login. */}
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/tickets/:eventId/:passId?" element={<PublicEventDetails />} />
+          <Route path="/privacy-policy" element={<PolicyPage title="Privacy Policy" topic="how your personal information is handled" />} />
+          <Route path="/refund-policy" element={<PolicyPage title="Refund Policy" topic="ticket cancellations and refund eligibility" />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/customer/login" element={<CustomerLogin />} />
+          <Route path="/customer/forgot-password" element={<CustomerForgotPassword />} />
+
+          {import.meta.env.DEV && <Route path="/test-booking/:eventId/:passId" element={<ReservePass testMode />} />}
+          <Route element={<CustomerRoute />}>
+            <Route path="/booking/:eventId/:passId" element={<ReservePass />} />
+            <Route path="/my-tickets" element={<MyTickets />} />
+            <Route path="/notifications" element={<CustomerNotifications />} />
+            <Route path="/my-profile" element={<MyProfile />} />
+            <Route path="/ticket-details" element={<CustomerTicketDetails />} />
+            <Route path="/transfer-ticket/:ticketId" element={<TransferTicket />} />
+          </Route>
 
           {/* Public ticket-registration link opened from WhatsApp. */}
           <Route path="/r/:token" element={<PublicRegisterUser />} />
@@ -169,6 +198,7 @@ function App() {
           {/* No matching permission exists for these -> Admin only. */}
           <Route element={<ProtectedRoute {...ACCESS.admin} />}>
             <Route path="/admin" element={<Admin />} />
+            <Route path="/customer-notifications" element={<CustomerNotificationsAdmin />} />
           </Route>
 
           <Route element={<ProtectedRoute {...ACCESS.income} />}>

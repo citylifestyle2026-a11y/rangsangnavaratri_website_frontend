@@ -307,16 +307,21 @@ export default function Admin() {
         // Admin never sees this button. The backend independently
         // enforces the same restriction on POST /api/admin regardless.
         actions={
-          isSuperAdmin ? (
-            <button
-              type="button"
-              className="adminPage__createButton"
-              onClick={handleOpenCreate}
-            >
-              <FaPlus />
-              Add Admin
-            </button>
-          ) : undefined
+          <div className="adminPage__headerActions">
+            <Link to="/customer-notifications" className="adminPage__createButton">
+              Customer Notifications
+            </Link>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                className="adminPage__createButton"
+                onClick={handleOpenCreate}
+              >
+                <FaPlus />
+                Add Admin
+              </button>
+            )}
+          </div>
         }
       />
 

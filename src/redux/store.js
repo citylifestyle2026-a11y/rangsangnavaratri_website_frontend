@@ -14,6 +14,7 @@ import contactEventHistoryReducer from "./contactEventHistory/contactEventHistor
 import companyCategoryReducer from "./companyCategory/companyCategorySlice";
 import expenseReducer from "./expense/expenseSlice";
 import incomeReducer from "./income/incomeSlice";
+import customerAuthReducer from "./customerAuth/customerAuthSlice";
 // import editionReducer from "./edition/editionSlice";
 export const store = configureStore({
     reducer: {
@@ -32,6 +33,7 @@ export const store = configureStore({
         companyCategory: companyCategoryReducer,
         expense: expenseReducer,
         income: incomeReducer,
+        customerAuth: customerAuthReducer,
         // edition: editionReducer,
     }
 

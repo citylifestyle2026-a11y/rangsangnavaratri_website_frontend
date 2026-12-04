@@ -1,0 +1,63 @@
+.festivalListing {
+  --festival-gold: #f2be36;
+  color: #fff8ed;
+  background:
+    radial-gradient(circle at 6% 25%, #f2be3670 1px, transparent 3px),
+    radial-gradient(circle at 93% 75%, #f2be3655 1px, transparent 3px),
+    repeating-radial-gradient(circle at 54% 80%, transparent 0 39px, #f2be360a 40px 41px),
+    radial-gradient(ellipse at 25% 20%, #822a4b40, transparent 60%), #0b1a39;
+  padding: clamp(2rem,5vw,5rem) clamp(1rem,5vw,5rem);
+}
+.festivalCard, .festivalBooking {
+  position: relative;
+  isolation: isolate;
+  max-width: 77rem;
+  margin-inline: auto;
+  padding: clamp(1.2rem,3vw,3rem);
+  background: linear-gradient(125deg,#0e1e3b 40%,#2d2039);
+  border: 1px solid #f2be3645;
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 50px #03091655;
+}
+.festivalCard {
+  display: grid;
+  grid-template-columns: minmax(0,.85fr) minmax(0,1.25fr) minmax(0,.85fr);
+  gap: clamp(1rem,3vw,3rem);
+  align-items: center;
+}
+.festivalCard + .festivalCard { margin-top: 1.5rem; }
+.festivalCard:hover { box-shadow: 0 10px 40px #f2be3615; }
+.festivalPoster, .festivalTools { grid-area: 1 / 1; }
+.festivalPoster { overflow: hidden; aspect-ratio: 3 / 4; border-radius: 1rem; border: 1px solid #f2be3644; }
+.festivalPoster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.festivalCard:hover .festivalPoster img { transform: scale(1.025); }
+.festivalTools { z-index: 2; justify-self: end; align-self: start; display: flex; gap: .35rem; padding: .55rem; }
+.festivalTools button {
+  cursor: pointer; display: grid; place-items: center; color: #ffe4a1;
+  border: 1px solid #f2be3677; background: #0b1a39e8; border-radius: 50%; width: 42px; height: 42px;
+}
+.festivalSummary { grid-area: 1 / 2; }
+.festivalSummary small, .festivalBooking small { color: var(--festival-gold); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+.festivalSummary :is(h1,h2), .festivalAbout h2, .festivalBooking h1 { font: 700 clamp(1.9rem,3.4vw,3.5rem)/1.06 Georgia,serif; color: white; margin: .8rem 0 1.4rem; }
+.festivalCard .festivalCardLink { color: inherit; font: inherit; text-decoration: none; }
+.festivalCardLink::after { content: ""; position: absolute; inset: 0; border-radius: 1.5rem; z-index: 1; }
+.festivalCardLink:focus-visible::after { outline: 2px solid var(--festival-gold); }
+.festivalSummary p { display: flex; gap: .7rem; align-items: center; margin: .9rem 0; }
+.festivalSummary svg { color: var(--festival-gold); flex-shrink: 0; }
+.festivalPrice { grid-area: 1 / 3; background: linear-gradient(145deg,#822a4b38,#0b1a39); border: 1px solid #f2be3677; border-radius: 1rem; padding: clamp(1rem,2vw,2rem); }
+.festivalPrice h3, .festivalPrice label { display: block; margin: 0 0 .8rem; padding-bottom: .8rem; border-bottom: 1px solid #f2be3633; }
+.festivalPrice strong { font-size: clamp(2rem,3vw,3rem); }
+.festivalPrice select { width: 100%; margin-top: .5rem; padding: .5rem; color: white; background: #0b1a39; border: 1px solid #f2be3666; border-radius: .4rem; }
+.festivalPrice ul { padding-left: 1.15rem; }
+.festivalPrice p, .festivalAbout p { color: #e4ddd6; line-height: 1.65; }
+.festivalListing .festivalAction { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; border-radius: .65rem; background: var(--festival-gold); color: #0b1a39; font-weight: 700; text-decoration: none; padding: .75rem 1rem; }
+.festivalAbout, .festivalNotice { grid-column: 1 / -1; border-top: 1px solid #f2be3644; padding-top: 1rem; overflow-wrap: anywhere; }
+.festivalListing a { color: #ffe4a1; }
+@media (max-width: 58rem) {
+  .festivalCard { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
+  .festivalPrice { grid-area: auto; grid-column: 1 / -1; }
+}
+@media (max-width: 36rem) {
+  .festivalCard { grid-template-columns: minmax(0,1fr); }
+  .festivalSummary { grid-area: auto; }
+}

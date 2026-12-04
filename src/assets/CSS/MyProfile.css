@@ -1,0 +1,448 @@
+.customerProfilePage {
+  max-width: 1100px;
+  min-height: 65vh;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+  color: var(--color-text);
+}
+
+.customerProfilePage__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.customerProfilePage__heading h1 {
+  margin: 0;
+  color: var(--color-heading);
+}
+
+.customerProfileBreadcrumb {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: .4rem 0 0;
+  color: var(--color-muted);
+}
+
+.customerProfileBreadcrumb a,
+.customerProfileForgot {
+  color: var(--color-primary-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.customerProfileBreadcrumb a:hover,
+.customerProfileForgot:hover,
+.customerProfileRemovePhoto:hover {
+  text-decoration: underline;
+}
+
+.customerProfileGrid,
+.customerProfileSkeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.customerProfileCard,
+.customerProfileState {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--color-shadow-sm);
+}
+
+.customerProfileCard__heading {
+  margin-bottom: 1.25rem;
+}
+
+.customerProfileCard__heading h2,
+.customerProfileState h2 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1.25rem;
+}
+
+.customerProfilePhoto {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.customerProfileAvatar {
+  position: relative;
+  display: grid;
+  flex: 0 0 7.5rem;
+  width: 7.5rem;
+  height: 7.5rem;
+  place-items: center;
+  overflow: visible;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.customerProfileAvatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.customerProfilePhotoEdit {
+  position: absolute;
+  right: .15rem;
+  bottom: .15rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  cursor: pointer;
+}
+
+.customerProfilePhotoEdit:hover {
+  background: var(--color-primary-hover);
+}
+
+.customerProfilePhotoEdit svg {
+  font-size: 1.2rem;
+}
+
+.customerProfileFileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.customerProfilePhotoDetails {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  font-size: .9rem;
+}
+
+.customerProfilePhotoDetails p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.customerProfilePhotoDetails span {
+  color: var(--color-text);
+}
+
+.customerProfileRemovePhoto {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-hover);
+  font: inherit;
+  cursor: pointer;
+}
+
+.customerProfileFields {
+  display: grid;
+  gap: 1rem;
+}
+
+.customerProfileField {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.customerProfileField > label {
+  color: var(--color-heading);
+  font-size: .92rem;
+  font-weight: 600;
+}
+
+.customerProfileInputWrap {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0 .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-sm);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.customerProfileInputWrap:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 .2rem var(--color-focus-ring);
+}
+
+.customerProfileInputWrap > svg {
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+}
+
+.customerProfileInputWrap input {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-heading);
+  font: inherit;
+}
+
+.customerProfileInputWrap input:focus-visible {
+  outline: 0;
+}
+
+.customerProfileInputWrap--readonly {
+  background: var(--color-bg);
+}
+
+.customerProfileInputWrap--readonly input {
+  cursor: not-allowed;
+}
+
+.customerProfileReadonlyLock {
+  color: var(--color-muted);
+}
+
+.customerPasswordVisibility {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: var(--color-radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.customerPasswordVisibility:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.customerProfileHelp {
+  margin: 0;
+  color: var(--color-text);
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+.customerMobileVerification {
+  display: grid;
+  gap: .55rem;
+  margin-top: .75rem;
+  padding: .8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-sm);
+  background: var(--color-bg);
+}
+
+.customerMobileVerification__status {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.customerMobileVerification__status--verified {
+  color: var(--color-success);
+}
+
+.customerMobileVerification > label {
+  color: var(--color-heading);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.customerMobileVerification__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.customerProfileError {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: .85rem;
+}
+
+.customerProfileActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.35rem;
+}
+
+.customerProfileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--color-radius-sm);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.customerProfilePage .customerProfileButton {
+  font-weight: 700;
+}
+
+.customerProfileButton--primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.customerProfileButton--primary:hover:not(:disabled) {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+}
+
+.customerProfileButton--secondary {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-heading);
+}
+
+.customerProfileButton--secondary:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.customerProfileButton:disabled {
+  border-color: var(--color-border);
+  background: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.customerPasswordActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.2rem;
+}
+
+.customerProfileForgot {
+  display: inline-block;
+  margin-left: auto;
+  font-size: .82rem;
+}
+
+.customerProfileState {
+  text-align: center;
+}
+
+.customerProfileState p {
+  color: var(--color-text);
+}
+
+.customerProfileSkeletonCard {
+  display: grid;
+  gap: 1.1rem;
+  min-height: 24rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--color-shadow-sm);
+}
+
+.customerProfileSkeletonCard span {
+  display: block;
+  width: 100%;
+  height: 2.8rem;
+  border-radius: var(--color-radius-sm);
+  background: var(--color-border);
+  animation: customerProfilePulse 1.2s infinite alternate;
+}
+
+.customerProfileSkeletonCard span:first-child {
+  width: 55%;
+  height: 1.8rem;
+}
+
+.customerProfileSkeletonCard span:nth-child(2) {
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+}
+
+.customerProfilePage button:focus-visible,
+.customerProfilePage a:focus-visible {
+  outline: .2rem solid var(--color-focus-ring);
+  outline-offset: .15rem;
+}
+
+@keyframes customerProfilePulse {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .customerProfileGrid,
+  .customerProfileSkeletonGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .customerProfilePage {
+    padding-top: 1.25rem;
+  }
+
+  .customerProfileCard {
+    padding: 1.1rem;
+  }
+
+  .customerMobileVerification__actions .customerProfileButton {
+    flex: 1 1 100%;
+  }
+
+  .customerProfilePhoto {
+    align-items: flex-start;
+  }
+
+  .customerProfileAvatar {
+    flex-basis: 6rem;
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .customerProfileActions {
+    flex-direction: column;
+  }
+
+  .customerProfileActions .customerProfileButton {
+    width: 100%;
+  }
+}

@@ -1,0 +1,57 @@
+@import "./Login.css";
+
+.customerAuth__fieldError {
+  display: block;
+  margin-top: 4px;
+  color: var(--login-error);
+  font-size: 12px;
+}
+
+.customerAuth__passwordHint {
+  display: block;
+  margin-top: 4px;
+  color: var(--login-muted);
+  font-size: 12px;
+}
+
+.customerAuth__footer {
+  margin: 18px 0 0;
+  color: var(--login-label);
+  font-family: var(--login-font);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.customerAuth__link {
+  color: var(--login-label);
+  font-family: var(--login-font);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.customerAuth__link:hover {
+  color: var(--login-red);
+  text-decoration: underline;
+}
+
+.customerAuth__link:focus-visible {
+  outline: 2px solid var(--login-red);
+  outline-offset: 2px;
+}
+
+.customerAuth__resendRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 22px;
+  font-family: var(--login-font);
+  font-size: 13px;
+}
+
+.customerAuth__resendTimer {
+  color: var(--login-muted);
+  font-weight: 500;
+}

@@ -1,5 +1,47 @@
-/* Change --primary-h/s/l to re-theme the entire site. */
 :root {
+  --color-dark: #131313;
+  --color-dark-2: #1c1c1c;
+  --color-dark-3: #2a2a2a;
+  --color-dark-bottom: #0d0d0d;
+  --color-primary: #f03b5c;
+  --color-primary-hover: #d92f4f;
+  --color-primary-pressed: #c0273f;
+  --color-primary-soft: #ffe6eb;
+  --color-selected-dark: #37191f;
+  --section-bg-from: #4a1259;
+  --section-bg-mid: #7b1a7d;
+  --section-bg-to: #b3188a;
+  --section-glow-gold: rgba(255, 194, 51, 0.18);
+  --section-glow-pink: rgba(240, 59, 92, 0.22);
+  --section-gold: #ffc233;
+  --section-dot: rgba(255, 255, 255, 0.07);
+  --section-dot-muted: rgba(255, 255, 255, 0.45);
+  --section-text-muted: rgba(255, 255, 255, 0.8);
+  --section-card-shadow: 0 20px 50px rgba(30, 0, 40, 0.35);
+  --color-bg: #f4f4f7;
+  --color-surface: #ffffff;
+  --color-heading: #1b2a4e;
+  --color-text: #4a5470;
+  --color-muted: #8a90a2;
+  --color-border: #e6e8ef;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: rgba(255, 255, 255, 0.7);
+  --color-success: #0f9d58;
+  --color-success-soft: #dfffea;
+  --color-warning: #b7791f;
+  --color-warning-soft: #fff4d6;
+  --color-danger: #d92f4f;
+  --color-danger-soft: #ffe6eb;
+  --color-focus-ring: rgba(240, 59, 92, 0.3);
+  --color-shadow-sm: 0 2px 8px rgba(19, 19, 19, 0.08);
+  --color-shadow-md: 0 12px 28px rgba(19, 19, 19, 0.12);
+  --color-shadow-lg: 0 24px 55px rgba(19, 19, 19, 0.16);
+  --color-radius-sm: .5rem;
+  --color-radius-md: .875rem;
+  --color-radius-lg: 1.25rem;
+  --color-header-height: 4.5rem;
+
+  /* Kept unchanged for the separate admin notification publisher. */
   --primary-h: 222;
   --primary-s: 70%;
   --primary-l: 18%;

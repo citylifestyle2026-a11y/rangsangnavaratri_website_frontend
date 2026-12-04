@@ -1,0 +1,41 @@
+.customerNotificationsAdmin__content { color: var(--text); }
+.customerNotificationsAdmin__header { margin-bottom: 1rem; }
+.customerNotificationsAdmin__title { color: var(--text); }
+.customerNotificationsAdmin__breadcrumb { display: flex; flex-wrap: wrap; gap: .5rem; color: var(--text-muted); }
+.customerNotificationsAdmin__breadcrumb a { color: var(--primary-600); }
+.customerNotificationForm {
+  display: grid;
+  gap: 1rem;
+  max-width: 850px;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.customerNotificationForm h2, .customerNotificationForm h3 { margin: 0; color: var(--text); }
+.customerNotificationForm label { display: grid; gap: .4rem; font-weight: 600; }
+.customerNotificationForm input:not([type="checkbox"]), .customerNotificationForm textarea, .customerNotificationForm select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: .6rem .7rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.notificationRecipients { display: grid; gap: .8rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.notificationRecipients__heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.notificationRecipients__heading div { display: grid; gap: .2rem; }
+.notificationRecipients__heading span, .notificationRecipient small { color: var(--text-muted); font-size: .85rem; }
+.notificationRecipients__heading button, .notificationRecipientPages button {
+  min-height: 38px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: .4rem .7rem; background: var(--surface); color: var(--primary-700); cursor: pointer;
+}
+.notificationRecipientList { display: grid; max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.notificationRecipient { display: flex !important; grid-template-columns: auto 1fr; align-items: center; gap: .7rem !important; padding: .7rem; border-bottom: 1px solid var(--border); cursor: pointer; }
+.notificationRecipient:last-child { border-bottom: 0; }
+.notificationRecipient input { width: 18px; height: 18px; accent-color: var(--primary-700); }
+.notificationRecipient span { display: grid; gap: .1rem; }
+.notificationRecipientPages { display: flex; justify-content: center; align-items: center; gap: 1rem; }
+.customerNotificationSend { min-height: 44px; border: 0; border-radius: var(--radius-sm); padding: .5rem 1rem; background: var(--primary-700); color: var(--primary-contrast); font-weight: 700; cursor: pointer; }
+.customerNotificationSend:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .notificationRecipients__heading { align-items: flex-start; flex-direction: column; }
+}
