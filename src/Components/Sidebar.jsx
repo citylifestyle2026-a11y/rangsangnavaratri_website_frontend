@@ -53,8 +53,10 @@ const menuItems = [
   {
     label: 'Booking',
     icon: <BsFillTicketFill />,
-    path: '/booking',
-    access: ACCESS.booking,
+    submenu: [
+      { label: 'Manual Booking', path: '/booking', access: ACCESS.booking },
+      { label: 'Booking List', path: '/booking-list', access: ACCESS.booking },
+    ],
   },
   {
     label: 'Crew',

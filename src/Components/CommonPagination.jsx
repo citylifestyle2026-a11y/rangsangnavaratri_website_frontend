@@ -86,6 +86,7 @@ export default function CommonPagination({
   nextIcon = <FaChevronRight />,
   prevLabel = "Previous page",
   nextLabel = "Next page",
+  rangeLabel = "Show",
 }) {
   const pageNumbers = Array.from(
     { length: totalPages },
@@ -95,7 +96,7 @@ export default function CommonPagination({
   return (
     <div className={containerClassName}>
       <span className={infoClassName}>
-        Show {rangeStart} - {rangeEnd} of {totalItems}
+        {rangeLabel} {rangeStart} - {rangeEnd} of {totalItems}
       </span>
 
       {showControls && (

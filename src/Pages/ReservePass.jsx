@@ -4,7 +4,8 @@ import { useSelector } from "react-redux";
 import { CheckRounded, SupportAgent } from "@mui/icons-material";
 import customerApi from "../api/customerApi";
 import SiteHeader from "../Components/Home/SiteHeader";
-import { publicEvents } from "../data/publicEvents";
+import publicApi from "../api/publicApi";
+import { ticketPath } from "../data/publicEvents";
 import { helpline } from "../data/helpline";
 import "../assets/CSS/ReservePass.css";
 
@@ -16,10 +17,10 @@ function loadDraft(key) {
   try { return JSON.parse(sessionStorage.getItem(key)) || {}; } catch { return {}; }
 }
 
-function Reservation({ event, pass, draftKey, testMode }) {
+function Reservation({ eventId, passId, draftKey, testMode }) {
   const [draft, setDraft] = useState(() => {
     const cached = loadDraft(draftKey);
-    return { quantity: 1, customerName: "", whatsappNumber: "", step: 1, ...cached,
+    return { quantity: 1, customerName: "", whatsappNumber: "", ...cached,
       step: cached.step === 2 ? 2 : 1, requestKey: cached.requestKey || crypto.randomUUID() };
   });
   const [offer, setOffer] = useState(null);
@@ -28,7 +29,7 @@ function Reservation({ event, pass, draftKey, testMode }) {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
-  const url = `/customer/booking-requests/${event.slug}/${pass.id}`;
+  const url = `/customer/booking-requests/${encodeURIComponent(eventId)}/${encodeURIComponent(passId)}`;
   const step = receipt ? 3 : draft.step;
   const update = changes => setDraft(prev => ({ ...prev, ...changes }));
 
@@ -38,15 +39,15 @@ function Reservation({ event, pass, draftKey, testMode }) {
   }, [draftKey, draft, receipt]);
 
   useEffect(() => {
-    if (testMode) {
-      setOffer({ eventName: event.title, passName: pass.name, description: pass.description,
-        pricePerPass: pass.price, maxQuantity: 10 });
-      return;
-    }
     const controller = new AbortController();
-    setError("");
-    setOffer(null);
-    customerApi.get(url, { signal: controller.signal }).then(({ data }) => {
+    const config = { signal: controller.signal };
+    const request = testMode
+      ? publicApi.get(ticketPath(eventId, passId), config).then(({ data: { ticket } }) => ({
+          eventName: ticket.event.title, passName: ticket.ticketName, description: ticket.description,
+          pricePerPass: ticket.amount, maxQuantity: Math.min(10, ticket.availableCount),
+        }))
+      : customerApi.get(url, config).then(({ data }) => data);
+    request.then(data => {
       if (!Number.isFinite(data.pricePerPass) || !Number.isInteger(data.maxQuantity)) throw Error();
       setOffer(data);
       setDraft(prev => {
@@ -57,7 +58,7 @@ function Reservation({ event, pass, draftKey, testMode }) {
       if (!controller.signal.aborted) setError(err.response?.data?.message || "Could not load pass availability.");
     });
     return () => controller.abort();
-  }, [url, attempt, testMode, event, pass]);
+  }, [url, attempt, testMode, eventId, passId]);
 
   async function submit(e) {
     e.preventDefault();
@@ -84,12 +85,13 @@ function Reservation({ event, pass, draftKey, testMode }) {
         requestKey: draft.requestKey, customerName: name, whatsappNumber: draft.whatsappNumber,
         quantity: draft.quantity, quotedPrice: offer.pricePerPass,
       });
-      if (!data.bookingReference || data.bookingStatus !== "Requested") throw Error();
-      setReceipt(data);
+      if (!data.bookingReference || !["Requested", "Pending"].includes(data.bookingStatus)) throw Error();
+      setReceipt({ ...data, bookingStatus: "Pending" });
       try { sessionStorage.removeItem(draftKey); } catch { /* Storage is optional. */ }
     } catch (err) {
-      if (err.response?.status === 409) {
+      if ([404, 409].includes(err.response?.status)) {
         update({ step: 1 });
+        setOffer(null);
         setAttempt(n => n + 1);
       }
       setError(err.response?.data?.message || "Could not verify your booking. Please retry.");
@@ -104,7 +106,7 @@ function Reservation({ event, pass, draftKey, testMode }) {
     </li>)}</ol>
     <section className="reserveCard" aria-label={steps[step - 1]}>
       {error && <p role="alert">{error}</p>}
-      {!offer && !receipt && (error ? <button onClick={() => setAttempt(n => n + 1)}>Retry availability</button> : <p role="status">Checking price and availability…</p>)}
+      {!offer && !receipt && (error ? <button onClick={() => { setError(""); setAttempt(n => n + 1); }}>Retry availability</button> : <p role="status">Checking price and availability…</p>)}
       {step === 1 && offer && <>
         <h2>Choose Your Pass</h2><p>Select the number of passes you want to book.</p>
         <h3>{offer.eventName} · {offer.passName}</h3><p>{offer.description}</p>
@@ -139,11 +141,8 @@ function Reservation({ event, pass, draftKey, testMode }) {
 export default function ReservePass({ testMode = false }) {
   const { eventId, passId } = useParams();
   const customer = useSelector(state => state.customerAuth.profile);
-  const event = publicEvents.find(item => item.slug === eventId);
-  const pass = event?.passes.find(item => item.id === passId);
   const key = [testMode ? "test-reservation" : "reservation", customer?._id || customer?.id || customer?.mobile || "session", eventId, passId].join(":");
   return <div className="publicSite homePage"><SiteHeader homeTheme />
-    {pass ? <Reservation key={key} draftKey={key} event={event} pass={pass} testMode={testMode} /> :
-      <main className="reservePass"><h1>Pass not found</h1><Link to="/home#tickets">Choose a pass</Link></main>}
+    <Reservation key={key} draftKey={key} eventId={eventId} passId={passId} testMode={testMode} />
   </div>;
 }

@@ -64,6 +64,7 @@ export const ACCESS = {
   eventForm: { permission: ["create event", "update event"] },
   ticketType: { permission: "read ticketType" },
   booking: { permission: "read booking" },
+  bookingUpdate: { permission: "update booking" },
   user: { permission: "read user" },
   role: { permission: "read role" },
   permission: { permission: "read permission" },

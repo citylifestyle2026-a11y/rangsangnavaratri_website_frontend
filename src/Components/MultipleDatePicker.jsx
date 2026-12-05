@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { FaRegCalendarAlt } from "react-icons/fa";
-import "../assets/CSS/MultipleDatePicker.css";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
-import { format, isSameDay } from "date-fns";
+import "../assets/CSS/MultipleDatePicker.css";
+import { format, isSameDay, startOfDay } from "date-fns";
 const MultipleDatePicker = ({
     value = [],
     onChange,
@@ -21,9 +21,6 @@ const MultipleDatePicker = ({
     const wrapperRef = useRef(null);
     const [tempDates, setTempDates] = useState(value);
 
-    useEffect(() => {
-        setTempDates(value);
-    }, [value]);
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (
@@ -43,29 +40,10 @@ const MultipleDatePicker = ({
             );
     }, []);
 
-    // react-day-picker's own `disabled` matcher — dates before minDate or
-    // after maxDate become genuinely unclickable in the grid, not just
-    // rejected after the fact.
-    //
-    // BUT: a date already saved on this Ticket Type (passed in via `value`
-    // when the picker opened) must stay clickable even if it now falls
-    // outside the Event's current min/max range — e.g. the Event's dates
-    // were edited after this Ticket Type was created. Otherwise
-    // react-day-picker's disabled matcher blocks ALL interaction with that
-    // day, including deselecting it, and the user gets permanently stuck
-    // with a date they can see selected but can never remove or change.
-    // Only brand-new out-of-range picks should be blocked — existing ones
-    // must remain fully editable.
-    const isOriginallySelected = (date) =>
-        value.some((d) => isSameDay(d, date));
-
-    const isOutsideRange = (date) =>
-        (minDate && date < minDate) || (maxDate && date > maxDate);
-
     const dateDisabledMatcher = (date) =>
-        isOutsideRange(date) && !isOriginallySelected(date);
-
-    const hasRangeBounds = Boolean(minDate || maxDate);
+        ((minDate && startOfDay(date) < startOfDay(minDate)) ||
+            (maxDate && startOfDay(date) > startOfDay(maxDate))) &&
+        !tempDates.some(selected => isSameDay(selected, date));
 
     return (
         <div
@@ -75,7 +53,8 @@ const MultipleDatePicker = ({
             <div
                 className={`multipleDatePicker-input${disabled ? " multipleDatePicker-input--disabled" : ""}`}
                 onClick={() => {
-                    if (disabled) return;
+                    if (disabled || open) return;
+                    setTempDates(value);
                     setOpen(true);
                 }}
             >
@@ -99,19 +78,17 @@ const MultipleDatePicker = ({
 
                     <DayPicker
                         mode="multiple"
+                        defaultMonth={value[0] || minDate || undefined}
                         selected={tempDates}
                         onSelect={(dates) => setTempDates(dates || [])}
                         showOutsideDays
-                        disabled={hasRangeBounds ? dateDisabledMatcher : undefined}
+                        disabled={dateDisabledMatcher}
                     />
                     <div className="multipleDatePicker-footer">
                         <button
                             type="button"
                             className="multipleDatePicker-cancel"
-                            onClick={() => {
-                                setTempDates(value);
-                                setOpen(false);
-                            }}
+                            onClick={() => setOpen(false)}
                         >
                             Cancel
                         </button>

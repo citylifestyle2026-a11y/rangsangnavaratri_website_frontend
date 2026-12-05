@@ -119,6 +119,7 @@ api.interceptors.response.use(
 
     if (
       error.response?.status === 401 &&
+      !error.config?.preserveSessionOnUnauthorized &&
       !isLoginRequest &&
       !isEventDeleteRequest &&
       !isStaleTokenResponse

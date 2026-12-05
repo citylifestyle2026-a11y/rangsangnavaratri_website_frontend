@@ -208,3 +208,84 @@
     padding-right: 18px;
   }
 }
+.ticketTypeCreate-imagePreview {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.ticketTypeCreate-upload {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px dashed #cbd1dc;
+  border-radius: 8px;
+  background: var(--admin-input-bg);
+}
+.ticketTypeCreate-fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ticketTypeCreate-uploadDetails {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.ticketTypeCreate-uploadTitle {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--admin-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ticketTypeCreate-uploadHint {
+  color: #737d8e;
+  font-size: 12px;
+}
+.ticketTypeCreate-uploadActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 5px;
+}
+.ticketTypeCreate-uploadButton,
+.ticketTypeCreate-removeImage {
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ticketTypeCreate-uploadButton {
+  padding: 8px 12px;
+  background: var(--admin-accent);
+  color: #fff;
+}
+.ticketTypeCreate-fileInput:focus-visible ~ .ticketTypeCreate-uploadDetails .ticketTypeCreate-uploadButton {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 3px;
+}
+.ticketTypeCreate-removeImage {
+  padding: 8px 0;
+  background: transparent;
+  color: var(--admin-accent);
+}
+.ticketTypeCreate-createBtn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+@media (max-width: 400px) {
+  .ticketTypeCreate-upload { align-items: flex-start; }
+  .ticketTypeCreate-imagePreview { width: 72px; height: 72px; }
+}

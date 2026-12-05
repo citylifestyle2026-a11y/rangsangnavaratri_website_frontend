@@ -2,7 +2,7 @@ import "./App.css";
 import "./assets/CSS/PageShell.css";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useStore } from "react-redux";
 
 import { getProfile } from "./redux/auth/authSlice";
 import { updateSiteMeta } from "./utilits/updateSiteMeta";
@@ -17,6 +17,8 @@ import Role from "./Pages/Role";
 import Permission from "./Pages/Permission";
 import Event from "./Pages/Event";
 import Booking from "./Pages/Booking";
+import BookingList from "./Pages/BookingList";
+import CustomerDocuments from "./Pages/CustomerDocuments";
 import ViewBooking from "./Pages/ViewBooking";
 import RegisterUsers from "./Components/RegisterUsers";
 import PublicRegisterUser from "./Components/PublicRegisterUser";
@@ -72,22 +74,31 @@ function IdleLogoutHandler() {
 function App() {
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    // Only /login and /r/:token are public. Every other page needs the
-    // logged-in person's profile, so load it whenever a token exists.
-    if (localStorage.getItem("token")) {
-      dispatch(getProfile());
-    }
+  const store = useStore();
 
+  useEffect(() => {
+    const sessionChanged = () => store.getState().auth.token !== localStorage.getItem("token");
     const refreshProfile = () => {
-      if (localStorage.getItem("token")) {
+      if (sessionChanged()) {
+        window.location.reload();
+      } else if (store.getState().auth.token) {
         dispatch(getProfile());
       }
     };
+    const onStorage = (event) => {
+      if (event.storageArea === localStorage && (event.key === "token" || event.key === null) && sessionChanged()) {
+        window.location.reload();
+      }
+    };
 
+    refreshProfile();
     window.addEventListener("focus", refreshProfile);
-    return () => window.removeEventListener("focus", refreshProfile);
-  }, [dispatch]);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("focus", refreshProfile);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [dispatch, store]);
 
   return (
     <>
@@ -179,6 +190,8 @@ function App() {
 
           <Route element={<ProtectedRoute {...ACCESS.booking} />}>
             <Route path="/booking" element={<Booking />} />
+            <Route path="/booking-list" element={<BookingList />} />
+            <Route path="/booking-list/:id/documents" element={<CustomerDocuments />} />
             <Route path="/view-booking/:id" element={<ViewBooking />} />
             <Route path="/register-users/:id" element={<RegisterUsers />} />
           </Route>

@@ -12,13 +12,10 @@ import { buildAccess } from "../utilits/permissions";
 // Admins always get `true`.
 export default function usePermissions() {
   const profile = useSelector((state) => state.auth.profile);
-  const profileLoading = useSelector((state) => state.auth.profileLoading);
-  const profileError = useSelector((state) => state.auth.profileError);
+  const token = useSelector((state) => state.auth.token);
+  const verifiedProfile = token && token === localStorage.getItem("token") ? profile : null;
 
   return useMemo(() => {
-    const ready = Boolean(profile) && !profileLoading && !profileError;
-    const access = ready ? buildAccess(profile) : buildAccess(null);
-
-    return { ...access, ready };
-  }, [profile, profileLoading, profileError]);
+    return { ...buildAccess(verifiedProfile), ready: Boolean(verifiedProfile) };
+  }, [verifiedProfile]);
 }

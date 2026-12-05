@@ -26,6 +26,14 @@
 .ticketStatusCancelled { background: var(--color-danger-soft); color: var(--color-danger); }
 .ticketStatusExpired { background: var(--color-warning-soft); color: var(--color-warning); }
 .ticketStatusTransferred { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+.ticketStatusPending { background: var(--color-warning-soft); color: var(--color-warning); }
+.ticketStatusApproved { background: var(--color-success-soft); color: var(--color-success); }
+.ticketStatusTransfer { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+.ticketStatusCancel { background: var(--color-danger-soft); color: var(--color-danger); }
+.ticketRequestSection { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.ticketRequestSection > h2 { color: var(--color-heading); font-size: 1.15rem; margin: .4rem 0 0; }
+.ticketCard--request { grid-template-columns: minmax(0, 1fr) minmax(190px, .45fr); }
+.ticketRequestNotice { align-self: center; color: var(--color-muted); font-size: .9rem; margin: 0; }
 .ticketDemoBadge { background: var(--color-warning-soft); border-radius: 999px; color: var(--color-warning); font-size: .75rem; font-weight: 700; padding: .25rem .65rem; width: fit-content; }
 .ticketCardActions { display: grid; grid-template-columns: 1fr; align-content: center; gap: .75rem; }
 .ticketCardActions button { min-height: 44px; border-radius: var(--color-radius-sm); font-weight: 700; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; }
@@ -95,8 +103,145 @@
 @media (max-width: 640px) {
   .ticketFilters { grid-template-columns: 1fr; }.ticketFilters button { width: 100%; }
   .ticketCard { grid-template-columns: 1fr; }
+  .ticketCard--request { grid-template-columns: 1fr; }
   .ticketCardMain { flex-direction: column; }
   .ticketQr { width: 100%; max-height: 180px; }
   .ticketCardActions { grid-template-columns: 1fr; }
   .ticketCardActions button { width: 100%; }
 }
+
+/* Customer ticket filters and reusable ticket action components */
+.ticketTabs { align-items: center; }
+.ticketTabs .ticketTab { display: inline-flex; align-items: center; gap: .45rem; }
+.ticketTabs .commonStatusTabs__dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--status-color); }
+.ticketCard:not(.ticketCard--request) { grid-template-columns: minmax(0, 1fr) minmax(270px, .58fr); }
+.ticketCardMain__content { min-width: 0; }
+.ticketCardSide { align-content: center; display: grid; gap: .75rem; grid-column: 2; min-width: 0; }
+.ticketRequestNotice { grid-column: auto; }
+.ticketCardActions {
+  align-items: center;
+  display: grid;
+  gap: .5rem;
+  grid-column: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ticketCardActions button {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: column;
+  flex: none;
+  font-size: .8rem;
+  gap: .35rem;
+  justify-content: center;
+  max-width: none;
+  min-width: 0;
+  padding: .55rem .3rem;
+}
+.ticketTransfer {
+  background: transparent;
+  border: 1px solid var(--color-warning);
+  color: var(--color-warning);
+}
+.ticketTransfer:hover:not(:disabled) { background: var(--color-warning-soft); border-color: var(--color-warning); }
+.ticketDownload {
+  background: var(--color-warning);
+  border-color: var(--color-warning);
+  color: var(--color-heading);
+}
+.ticketDownload:hover:not(:disabled) { background: var(--color-warning-soft); }
+.ticketStatusApproved { background: var(--color-success-soft); color: var(--color-success); }
+.ticketLoading {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-lg);
+  color: var(--color-muted);
+  display: flex;
+  justify-content: center;
+  min-height: 180px;
+}
+.ticketEmptyState { display: grid; justify-items: center; }
+.ticketEmpty__message { color: var(--color-heading) !important; font-size: 1.1rem; font-weight: 700; margin: 0; }
+.commonConfirmModal__overlay {
+  align-items: center;
+  background: var(--color-overlay);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: fixed;
+  z-index: 1200;
+}
+.commonConfirmModal {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-lg);
+  box-shadow: var(--color-shadow-lg);
+  color: var(--color-text);
+  max-width: 440px;
+  padding: 1.5rem;
+  width: 100%;
+}
+.commonConfirmModal h2 { color: var(--color-heading); font-size: 1.2rem; margin: 0 0 .6rem; }
+.commonConfirmModal p { line-height: 1.5; margin: 0; }
+.commonConfirmModal__actions { display: flex; gap: .75rem; justify-content: flex-end; margin-top: 1.25rem; }
+.commonConfirmModal__actions button {
+  border: 1px solid transparent;
+  border-radius: var(--color-radius-sm);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 42px;
+  padding: .55rem 1rem;
+}
+.commonConfirmModal__close { background: var(--color-border); color: var(--color-text); }
+.commonConfirmModal__confirm { background: var(--color-danger); color: var(--color-on-dark); }
+.commonConfirmModal__actions button:disabled { cursor: wait; opacity: .65; }
+.ticketDownload__spinner { animation: ticketPulse .8s linear infinite; }
+@media (max-width: 640px) {
+  .ticketCard:not(.ticketCard--request),
+  .ticketCard--request { grid-template-columns: 1fr; }
+  .ticketCardSide { grid-column: 1; }
+  .ticketCardActions button { max-width: none; }
+}
+@media (max-width: 380px) {
+  .ticketCardActions { grid-template-columns: 1fr; }
+  .ticketCardActions button { flex-direction: row; }
+}
+.passCancelField {
+  display: grid;
+  gap: .55rem;
+  margin: 1.25rem 0;
+  color: #f4e4c0;
+  font-size: .9rem;
+  font-weight: 600;
+  text-align: left;
+}
+.passCancelField select,
+.passCancelField textarea {
+  width: 100%;
+  border: 1px solid rgba(235, 190, 93, .55);
+  border-radius: .75rem;
+  padding: .85rem 1rem;
+  background-color: #101f3d;
+  color: #fff8e9;
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.passCancelField select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 3rem;
+  background-image: linear-gradient(45deg, transparent 50%, #eac875 50%), linear-gradient(135deg, #eac875 50%, transparent 50%);
+  background-position: calc(100% - 1.3rem) 50%, calc(100% - .95rem) 50%;
+  background-size: .4rem .4rem;
+  background-repeat: no-repeat;
+}
+.passCancelField select:hover,
+.passCancelField textarea:hover { border-color: #eac875; }
+.passCancelField select:focus-visible,
+.passCancelField textarea:focus-visible { border-color: #ffdb80; box-shadow: 0 0 0 3px rgba(234, 200, 117, .2); }
+.passCancelField select option { background: #142443; color: #fff8e9; }
+.passCancelField textarea { min-height: 5.5rem; resize: vertical; }

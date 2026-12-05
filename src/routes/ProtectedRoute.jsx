@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
-import { buildAccess } from "../utilits/permissions";
+import usePermissions from "../hooks/usePermissions";
 import { getProfile } from "../redux/auth/authSlice";
 
 // Gates a group of routes.
@@ -27,18 +27,17 @@ const ProtectedRoute = ({ permission = null, adminOnly = false, allowRoles = nul
   const token = localStorage.getItem("token");
   const dispatch = useDispatch();
 
-  const profile = useSelector((state) => state.auth.profile);
-  const profileLoading = useSelector((state) => state.auth.profileLoading);
+  const sessionToken = useSelector((state) => state.auth.token);
+  const access = usePermissions();
   const profileError = useSelector((state) => state.auth.profileError);
 
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  const needsPermission = Boolean(permission) || adminOnly;
-  if (needsPermission && profileLoading) {
-    return null;
-  }
+  if (sessionToken !== token) return null;
+
+  const needsPermission = Boolean(permission || adminOnly || allowRoles);
 
   if (needsPermission && profileError) {
     return (
@@ -52,13 +51,11 @@ const ProtectedRoute = ({ permission = null, adminOnly = false, allowRoles = nul
     );
   }
 
-  if (needsPermission && !profile) return null;
+  if (needsPermission && !access.ready) return null;
 
   // Only the fresh server profile grants access. The login/localStorage
   // copy is display/bootstrap data and may contain permissions from an old
   // role configuration.
-  const access = buildAccess(profile);
-
   let allowed = access.allows({ permission, adminOnly });
 
   if (allowed && allowRoles && !allowRoles.includes(access.role)) {

@@ -29,7 +29,7 @@
 .festivalCard:hover { box-shadow: 0 10px 40px #f2be3615; }
 .festivalPoster, .festivalTools { grid-area: 1 / 1; }
 .festivalPoster { overflow: hidden; aspect-ratio: 3 / 4; border-radius: 1rem; border: 1px solid #f2be3644; }
-.festivalPoster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.festivalPoster img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .45s ease; }
 .festivalCard:hover .festivalPoster img { transform: scale(1.025); }
 .festivalTools { z-index: 2; justify-self: end; align-self: start; display: flex; gap: .35rem; padding: .55rem; }
 .festivalTools button {

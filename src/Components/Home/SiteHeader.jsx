@@ -115,7 +115,7 @@ export default function SiteHeader({ homeTheme = false }) {
             onLogout={logout}
           />
         ) : user ? (
-          <ProfileMenu user={user} onBookedTickets={() => navigate("/booking")} onNotification={() => {}} onEditProfile={() => setEditing(true)} onLogout={logout} />
+          <ProfileMenu user={user} onBookedTickets={() => navigate("/my-tickets")} onNotification={() => {}} onEditProfile={() => setEditing(true)} onLogout={logout} />
         ) : (
           <>
             <button type="button" className="siteLoginButton" onClick={() => navigate("/customer/login")}>Login</button>

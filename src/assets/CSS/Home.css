@@ -94,6 +94,18 @@
 .homePage :is(#home, #about, #gallery, #contact) { scroll-margin-top: calc(var(--color-header-height) + 1rem); }
 .sitePolicyContent { max-width: 52rem; margin: auto; padding: 4rem 1.25rem; color: #fff8ec; }
 .sitePolicyContent a { color: #f2be36; }
+.sitePolicyPoints { display: grid; gap: 1rem; padding-left: 1.5rem; margin: 1.5rem 0; line-height: 1.7; }
+.sitePolicyPoints li::marker { color: #f2be36; font-weight: 600; }
+.sitePolicyPoints strong { color: #f2be36; }
+.sitePolicyIntro { color: #d6deeb; line-height: 1.7; margin: .8rem 0 1.8rem; }
+.sitePolicyCards { display: grid; gap: .85rem; list-style: none; padding: 0; margin: 0 0 2rem; }
+.sitePolicyCards li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.2rem 1.35rem; border: 1px solid rgba(242, 190, 54, .25); border-radius: 14px; background: linear-gradient(120deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); }
+.sitePolicyCards__number { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgba(242,190,54,.12); color: #f2be36; font-size: .8rem; font-weight: 700; }
+.sitePolicyCards h2 { margin: .15rem 0 .4rem; color: #f6d987; font-size: 1rem; }
+.sitePolicyCards p { margin: 0; color: #e0e5ef; line-height: 1.7; font-size: .95rem; }
+.sitePolicyContent .sitePolicyContact { display: inline-flex; padding: .8rem 1.35rem; border: 1px solid #f2be36; border-radius: 8px; color: #f2be36; font-weight: 600; text-decoration: none; }
+.sitePolicyContent .sitePolicyContact:hover { background: #f2be36; color: #12213e; }
+@media (max-width: 600px) { .sitePolicyCards li { padding: 1rem; gap: .8rem; } }
 @media (max-width: 64rem) {
     .sitePrimaryNav { margin-left: auto; margin-right: .75rem; }
     .siteMenuToggle { display: block; cursor: pointer; color: #fff8ec; border: 1px solid #f2be3677; border-radius: .5rem; background: #0b1a39; padding: .5rem .75rem; }
@@ -735,6 +747,7 @@
 
 .ticketDots {
     display: flex;
+    flex-wrap: wrap;
     gap: .55rem;
     justify-content: center;
     margin-top: 1.4rem;
@@ -1075,6 +1088,7 @@
 .ticketShowcase .carousel-viewport { overflow: visible; touch-action: pan-y; }
 .passDeck { display: grid; justify-items: center; perspective: 1000px; }
 .passCard {
+    overflow-wrap: anywhere;
     grid-area: 1 / 1;
     width: min(21rem, 73vw);
     box-sizing: border-box;

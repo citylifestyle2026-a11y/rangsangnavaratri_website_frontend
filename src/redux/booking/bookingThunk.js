@@ -60,6 +60,7 @@ export const getAllBookings = createAsyncThunk(
       fromDate = "",
       toDate = "",
       search = "",
+      bookingSource = "",
     } = {},
     thunkAPI
   ) => {
@@ -76,6 +77,7 @@ export const getAllBookings = createAsyncThunk(
         fromDate,
         toDate,
         search,
+        bookingSource,
       });
 
       return response;
